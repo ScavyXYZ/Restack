@@ -36,6 +36,14 @@ npm run unit
 npm run browser-smoke
 ```
 
+To run the Explorer regression checks in both browsers:
+
+```bash
+npx playwright install chromium firefox
+npm run browser-smoke -- --explorer-only
+```
+
+The GitHub Actions verification job gates deployment on the build and functional tests. The dependency audit runs in a separate job and reports failures in the workflow.
 The browser harness serves the real build under a nested path. `npm version patch|minor|major` updates the version locally; it does not push or publish. GitHub Actions builds the static site.
 
 ## Credits
