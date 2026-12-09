@@ -1,10 +1,11 @@
-name: Build and deploy to GitHub Pages
+name: Verify and deploy StackEdit to GitHub Pages
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,62 +23,53 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm run unit
+      - run: npm run unit -- --maxWorkers=2
       - run: npm run build
-      - run: npm audit --audit-level=low
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright Chromium and Firefox
+        run: npx playwright install --with-deps chromium firefox
       - name: Run production browser smoke
         run: npm run browser-smoke
-      - name: Upload verified static artifact
-        uses: actions/upload-artifact@v4
+      - name: Check Explorer in Chromium and Firefox
+        run: npm run browser-smoke -- --explorer-only
+      - name: Prepare GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p site/app
+          cp -a dist/. site/app/
+          cp -a static site/
+          cp static/landing/index.html site/index.html
+          cp static/sitemap.xml site/sitemap.xml
+          cp LICENSE site/LICENSE
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
-          name: stackedit-static-site
-          path: dist/
-          if-no-files-found: error
-          retention-days: 1
+          path: site/
+
+  audit:
+    name: Audit dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - run: npm audit --audit-level=low
 
   deploy:
     name: Deploy GitHub Pages
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
     permissions:
-      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Download verified static artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: stackedit-static-site
-          path: dist
-      - name: Prepare GitHub Pages artifact
-        shell: bash
-        run: |
-          mkdir output
-          cp -r static output
-          mkdir output/docs
-          cp -r dist output/docs/app
-          cd output/docs
-          mv ../static/sitemap.xml .
-          mv ../static .
-          mv static/landing/index.html .
-      - uses: actions/checkout@v4
-        with:
-          ref: gh-pages
-          path: gh-pages
-      - name: Publish verified artifact to GitHub Pages
-        shell: bash
-        run: |
-          cd gh-pages
-          git rm -r --ignore-unmatch -- .
-          cp -r ../output/. .
-          git add -A
-          git config --local user.email "bot@users.noreply.github.com"
-          git config --local user.name "bot"
-          if git diff --cached --quiet; then
-            echo "No GitHub Pages changes to deploy."
-            exit 0
-          fi
-          git commit -m "sync with code $(date +'%F')"
-          git push origin HEAD:gh-pages
+      - name: Publish verified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
