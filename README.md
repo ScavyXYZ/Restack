@@ -2,7 +2,7 @@
 
 A static, browser-based Markdown notebook based on [StackEdit](https://github.com/benweet/stackedit).
 
-https://privapps.github.io/stackedit-serverless
+https://scavyxyz.github.io/stackedit-serverless/
 
 ## What it does
 
@@ -14,13 +14,12 @@ The notebook has no account, cloud sync, publishing, collaboration, or remote-hi
 
 ## Run the static site
 
-This repository has no backend service. The production build is hosted on GitHub Pages. To serve the published static files locally:
+This repository has no backend service. GitHub Actions publishes this fork to GitHub Pages on pushes to `main`. To serve a production build locally:
 
 ```bash
-curl -skL https://github.com/privapps/stackedit-serverless/tarball/gh-pages -o ses.tar.gz
-tar xf ses.tar.gz
-cd <folder-with-docs>
-python3 -m http.server 8010
+npm ci
+npm run build
+python3 -m http.server 8010 --directory dist
 ```
 
 Then open `http://localhost:8010` in a browser. Links and image URLs authored in notes remain external and may still require an internet connection in the notebook or exported HTML.
@@ -41,4 +40,5 @@ The browser harness serves the real build under a nested path. `npm version patc
 
 ## Credits
 
+- [StackEdit Serverless](https://github.com/privapps/stackedit-serverless)
 - [StackEdit](https://github.com/benweet/stackedit)
