@@ -992,6 +992,20 @@ async function assertExplorerRootSelection(browser, appUrl) {
     await page.waitForFunction(() => !document.querySelector('.explorer__tree')
       .getAnimations({ subtree: true }).some(animation => animation.playState === 'running'));
 
+    await parent.click();
+    await page.waitForFunction(() => document.querySelector('.explorer__tree')
+      .getAnimations({ subtree: true }).some(animation => animation.playState === 'running'
+        && animation.effect.getKeyframes().some(frame => frame.height)),
+    null, { timeout: 2_000 });
+    await children(parent).waitFor({ state: 'detached' });
+    await parent.click();
+    await page.waitForFunction(() => document.querySelector('.explorer__tree')
+      .getAnimations({ subtree: true }).some(animation => animation.playState === 'running'
+        && animation.effect.getKeyframes().some(frame => frame.height)),
+    null, { timeout: 2_000 });
+    await page.waitForFunction(() => !document.querySelector('.explorer__tree')
+      .getAnimations({ subtree: true }).some(animation => animation.playState === 'running'));
+
     const { x, y, height } = await spacer.boundingBox();
     const blankPoint = { x: x + 12, y: y + height + 8 };
     assert.equal(await tree.evaluate((element, point) => (

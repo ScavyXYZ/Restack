@@ -101,7 +101,7 @@ export default {
       const animation = element.animate([
         { height: opening ? '0px' : `${height}px`, opacity: opening ? 0 : 1, overflow: 'hidden' },
         { height: opening ? `${element.scrollHeight}px` : '0px', opacity: opening ? 1 : 0, overflow: 'hidden' },
-      ], { duration: 220, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      ], { duration: 300, easing: 'cubic-bezier(.4, 0, .2, 1)' });
       folderAnimations.set(element, animation);
       animation.finished.then(() => {
         folderAnimations.delete(element);
@@ -288,16 +288,23 @@ $item-font-size: 14px;
 .explorer-node--folder > .explorer-node__item-editor,
 .explorer-node__new-child--folder {
   &::before {
-    content: '▹';
+    content: '';
     position: absolute;
-    margin-left: -13px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -12px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-50%) rotate(-45deg);
+    transition: transform 300ms cubic-bezier(.4, 0, .2, 1);
   }
 }
 
 .explorer-node--folder.explorer-node--open > .explorer-node__item,
 .explorer-node--folder.explorer-node--open > .explorer-node__item-editor {
   &::before {
-    content: '▾';
+    transform: translateY(-65%) rotate(45deg);
   }
 }
 
@@ -305,6 +312,7 @@ $new-child-height: 25px;
 
 .explorer-node__item-editor,
 .explorer-node__new-child {
+  position: relative;
   padding: 1px 10px;
 
   .text-input {
