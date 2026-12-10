@@ -1,13 +1,15 @@
 import { shallowMount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 import Explorer from '../../../../src/components/Explorer';
 import store from '../../../../src/store';
 import workspaceSvc from '../../../../src/services/workspaceSvc';
 import specUtils from '../specUtils';
 
 const mount = () => specUtils.shallowMount(Explorer);
-const select = (id) => {
+const select = async (id) => {
   store.commit('explorer/setSelectedId', id);
   expect(store.getters['explorer/selectedNode'].item.id).toEqual(id);
+  await nextTick();
 };
 const ensureExists = file => expect(store.getters.allItemsById).toHaveProperty(file.id);
 const ensureNotExists = file => expect(store.getters.allItemsById).not.toHaveProperty(file.id);
@@ -28,7 +30,7 @@ describe('Explorer.vue', () => {
   it('should create new file in a folder', async () => {
     const folder = await workspaceSvc.storeItem({ type: 'folder' });
     const wrapper = mount();
-    select(folder.id);
+    await select(folder.id);
     wrapper.find('.side-title__button--new-file').trigger('click');
     expect(store.state.explorer.newChildNode.item).toMatchObject({
       type: 'file',
@@ -38,7 +40,7 @@ describe('Explorer.vue', () => {
 
   it('should not create new files in the trash folder', async () => {
     const wrapper = mount();
-    select('trash');
+    await select('trash');
     wrapper.find('.side-title__button--new-file').trigger('click');
     expect(store.state.explorer.newChildNode.item).toMatchObject({
       type: 'file',
@@ -60,7 +62,7 @@ describe('Explorer.vue', () => {
   it('should create new folders in a folder', async () => {
     const folder = await workspaceSvc.storeItem({ type: 'folder' });
     const wrapper = mount();
-    select(folder.id);
+    await select(folder.id);
     wrapper.find('.side-title__button--new-folder').trigger('click');
     expect(store.state.explorer.newChildNode.item).toMatchObject({
       type: 'folder',
@@ -74,7 +76,7 @@ describe('Explorer.vue', () => {
     const wrapper = mount();
     store.commit('file/setCurrentId', currentFile.id);
     await wrapper.vm.$nextTick();
-    select(folder.id);
+    await select(folder.id);
 
     await wrapper.get('.explorer__tree').trigger('click');
 
@@ -86,7 +88,7 @@ describe('Explorer.vue', () => {
 
   it('should not create new folders in the trash folder', async () => {
     const wrapper = mount();
-    select('trash');
+    await select('trash');
     wrapper.find('.side-title__button--new-folder').trigger('click');
     expect(store.state.explorer.newChildNode.item).toMatchObject({
       type: 'folder',
@@ -96,7 +98,7 @@ describe('Explorer.vue', () => {
 
   it('should not create new folders in the temp folder', async () => {
     const wrapper = mount();
-    select('temp');
+    await select('temp');
     wrapper.find('.side-title__button--new-folder').trigger('click');
     expect(store.state.explorer.newChildNode.item).toMatchObject({
       type: 'folder',
@@ -108,32 +110,35 @@ describe('Explorer.vue', () => {
     const file = await workspaceSvc.createFile({}, true);
     expect(file.parentId).toEqual(null);
     const wrapper = mount();
-    select(file.id);
+    await select(file.id);
     wrapper.find('.side-title__button--delete').trigger('click');
     ensureExists(file);
     expect(refreshItem(file).parentId).toEqual('trash');
   });
 
-  it('should not delete the trash folder', async () => {
-    const wrapper = mount();
-    select('trash');
-    wrapper.find('.side-title__button--delete').trigger('click');
-    await specUtils.resolveModal('trashDeletion');
-  });
-
-  it('should not delete file in the trash folder', async () => {
+  it('should empty Trash without deleting the virtual trash folder', async () => {
     const file = await workspaceSvc.createFile({ parentId: 'trash' }, true);
     const wrapper = mount();
-    select(file.id);
+    await select('trash');
     wrapper.find('.side-title__button--delete').trigger('click');
     await specUtils.resolveModal('trashDeletion');
-    ensureExists(file);
+    ensureNotExists(file);
+    expect(store.getters['explorer/nodeMap'].trash.isTrash).toBe(true);
+  });
+
+  it('should permanently delete a file in Trash after confirmation', async () => {
+    const file = await workspaceSvc.createFile({ parentId: 'trash' }, true);
+    const wrapper = mount();
+    await select(file.id);
+    wrapper.find('.side-title__button--delete').trigger('click');
+    await specUtils.resolveModal('permanentDeletion');
+    ensureNotExists(file);
   });
 
   it('should delete the temp folder after confirmation', async () => {
     const file = await workspaceSvc.createFile({ parentId: 'temp' }, true);
     const wrapper = mount();
-    select('temp');
+    await select('temp');
     wrapper.find('.side-title__button--delete').trigger('click');
     await specUtils.resolveModal('tempFolderDeletion');
     ensureNotExists(file);
@@ -142,7 +147,7 @@ describe('Explorer.vue', () => {
   it('should delete temp file after confirmation', async () => {
     const file = await workspaceSvc.createFile({ parentId: 'temp' }, true);
     const wrapper = mount();
-    select(file.id);
+    await select(file.id);
     wrapper.find('.side-title__button--delete').trigger('click');
     ensureExists(file);
     await specUtils.resolveModal('tempFileDeletion');
@@ -153,7 +158,7 @@ describe('Explorer.vue', () => {
     const folder = await workspaceSvc.storeItem({ type: 'folder' });
     const file = await workspaceSvc.createFile({ parentId: folder.id }, true);
     const wrapper = mount();
-    select(folder.id);
+    await select(folder.id);
     wrapper.find('.side-title__button--delete').trigger('click');
     await specUtils.resolveModal('folderDeletion');
     ensureNotExists(folder);
@@ -165,7 +170,7 @@ describe('Explorer.vue', () => {
   it('should rename file', async () => {
     const file = await workspaceSvc.createFile({}, true);
     const wrapper = mount();
-    select(file.id);
+    await select(file.id);
     wrapper.find('.side-title__button--rename').trigger('click');
     expect(store.getters['explorer/editingNode'].item.id).toEqual(file.id);
   });
@@ -173,21 +178,21 @@ describe('Explorer.vue', () => {
   it('should rename folder', async () => {
     const folder = await workspaceSvc.storeItem({ type: 'folder' });
     const wrapper = mount();
-    select(folder.id);
+    await select(folder.id);
     wrapper.find('.side-title__button--rename').trigger('click');
     expect(store.getters['explorer/editingNode'].item.id).toEqual(folder.id);
   });
 
   it('should not rename the trash folder', async () => {
     const wrapper = mount();
-    select('trash');
+    await select('trash');
     wrapper.find('.side-title__button--rename').trigger('click');
     expect(store.getters['explorer/editingNode'].isNil).toBeTruthy();
   });
 
   it('should not rename the temp folder', async () => {
     const wrapper = mount();
-    select('temp');
+    await select('temp');
     wrapper.find('.side-title__button--rename').trigger('click');
     expect(store.getters['explorer/editingNode'].isNil).toBeTruthy();
   });

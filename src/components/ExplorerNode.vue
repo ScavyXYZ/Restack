@@ -3,11 +3,11 @@
     <div class="explorer-node__item-editor" v-if="isEditing" :style="{paddingLeft: leftPadding}" draggable="true" @click.stop @dragstart.stop.prevent>
       <input type="text" class="text-input" v-focus @blur="submitEdit()" @keydown.stop @keydown.enter="submitEdit()" @keydown.esc.stop="submitEdit(true)" v-model="editingNodeName">
     </div>
-    <div class="explorer-node__item" v-else :style="{paddingLeft: leftPadding}" @click="onItemClick" draggable="true" @dragstart.stop="setDragSourceId" @dragend.stop="setDragTarget()">
+    <div class="explorer-node__item" v-else :style="{paddingLeft: leftPadding}" :id="node.isRoot || node.item.id === 'fake' ? undefined : 'explorer-row-' + node.item.id" :role="node.isRoot || node.item.id === 'fake' ? undefined : 'treeitem'" :aria-selected="node.isRoot ? undefined : isSelected" :aria-expanded="node.isFolder && !node.isRoot ? Boolean(isOpen) : undefined" :aria-level="node.isRoot ? undefined : depth" @mousedown="onItemMouseDown" @click="onItemClick" draggable="true" @dragstart.stop="setDragSourceId" @dragend.stop="setDragTarget()">
       {{node.item.name}}
     </div>
     <transition :css="false" @enter="expandFolder" @leave="collapseFolder" @enter-cancelled="cancelFolderAnimation" @leave-cancelled="cancelFolderAnimation">
-    <div class="explorer-node__children" v-if="node.isFolder && isOpen">
+    <div class="explorer-node__children" v-if="node.isFolder && isOpen" :role="node.isRoot ? undefined : 'group'">
       <explorer-node v-for="node in node.folders" :key="node.item.id" :node="node" :depth="depth + 1"></explorer-node>
       <div v-if="newChild" class="explorer-node__new-child" :class="{'explorer-node__new-child--folder': newChild.isFolder}" :style="{paddingLeft: childLeftPadding}" @click.stop>
         <input type="text" class="text-input" v-focus @blur="submitNewChild()" @keydown.stop @keydown.enter="submitNewChild()" @keydown.esc.stop="submitNewChild(true)" v-model.trim="newChildName">
@@ -40,7 +40,7 @@ export default {
       return `${(this.depth + 1) * 15}px`;
     },
     isSelected() {
-      return !this.node.isRoot && store.state.explorer.selectedId === this.node.item.id;
+      return !this.node.isRoot && store.state.explorer.selectedIds.includes(this.node.item.id);
     },
     isEditing() {
       return !this.node.isRoot && store.state.explorer.editingId === this.node.item.id;
@@ -126,10 +126,21 @@ export default {
       'setDragTarget',
     ]),
     onItemClick(event) {
+      if ((event.shiftKey || event.ctrlKey || event.metaKey) && store.getters['explorer/nodeMap'][this.node.item.id]) {
+        event.stopPropagation();
+        store.dispatch('explorer/selectNode', {
+          id: this.node.item.id, range: event.shiftKey, toggle: event.ctrlKey || event.metaKey,
+        });
+        this.$el.closest('.explorer__tree')?.focus({ preventScroll: true });
+        return;
+      }
       // Blank rows bubble to the tree and clear its selection.
       if (this.select()) {
         event.stopPropagation();
       }
+    },
+    onItemMouseDown(event) {
+      if (event.shiftKey || event.ctrlKey || event.metaKey) event.preventDefault();
     },
     select(id = this.node.item.id, doOpen = true) {
       const node = store.getters['explorer/nodeMap'][id];
@@ -206,7 +217,7 @@ export default {
       }
     },
     async onContextMenu(evt) {
-      if (this.select(undefined, false)) {
+      if (this.isSelected || this.select(undefined, false)) {
         evt.preventDefault();
         evt.stopPropagation();
         const item = await store.dispatch('contextMenu/open', {
@@ -216,20 +227,20 @@ export default {
           },
           items: [{
             name: 'New file',
-            disabled: !this.node.isFolder || this.node.isTrash,
+            disabled: !this.node.isFolder || this.node.isTrash || store.getters['explorer/selectedNodes'].length > 1,
             perform: () => explorerSvc.newItem(false),
           }, {
             name: 'New folder',
-            disabled: !this.node.isFolder || this.node.isTrash || this.node.isTemp,
+            disabled: !this.node.isFolder || this.node.isTrash || this.node.isTemp || store.getters['explorer/selectedNodes'].length > 1,
             perform: () => explorerSvc.newItem(true),
           }, {
             type: 'separator',
           }, {
             name: 'Rename',
-            disabled: this.node.isTrash || this.node.isTemp,
+            disabled: this.node.isTrash || this.node.isTemp || store.getters['explorer/selectedNodes'].length > 1,
             perform: () => this.setEditingId(this.node.item.id),
           }, {
-            name: 'Delete',
+            name: this.node.isTrash ? 'Empty Trash' : this.node.isInTrash ? 'Delete permanently' : 'Delete',
             perform: () => explorerSvc.deleteItem(),
           }],
         });

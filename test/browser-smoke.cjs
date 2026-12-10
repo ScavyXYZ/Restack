@@ -960,6 +960,69 @@ async function renameCurrentFile(page, name) {
   ), name, { timeout: 10_000 });
 }
 
+async function assertFileSelectionAndTrash(browser, appUrl) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(appUrl);
+    await page.locator('.editor__inner').waitFor();
+    await dismissPrompts(page);
+    await ensureExplorerVisible(page);
+    for (const name of ['Alpha.md', 'Beta.md', 'Gamma.md']) {
+      await createExplorerItem(page, name);
+      await page.locator('.editor__inner').fill(`Selection fixture ${name}`);
+    }
+    const row = name => page.getByRole('treeitem', { name, exact: true });
+    const selectedNames = () => page.locator('.explorer-node--selected > .explorer-node__item').allTextContents()
+      .then(names => names.map(name => name.trim()).sort());
+    await row('Alpha.md').click();
+    await row('Gamma.md').click({ modifiers: ['Shift'] });
+    assert.deepEqual(await selectedNames(), ['Alpha.md', 'Beta.md', 'Gamma.md']);
+    await row('Beta.md').click({ modifiers: ['Control'] });
+    assert.deepEqual(await selectedNames(), ['Alpha.md', 'Gamma.md']);
+    await row('Beta.md').click({ modifiers: ['Control'] });
+    await row('Gamma.md').click({ modifiers: ['Meta'] });
+    assert.deepEqual(await selectedNames(), ['Alpha.md', 'Beta.md']);
+    await row('Alpha.md').click();
+    await row('Gamma.md').click({ modifiers: ['Shift'] });
+    await page.getByRole('tree', { name: 'Files' }).press('Delete');
+    const dialog = page.locator('.modal');
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    assert.deepEqual(await selectedNames(), ['Alpha.md', 'Beta.md', 'Gamma.md']);
+    await page.locator('.side-title__button--delete').click();
+    await dialog.getByRole('button', { name: 'Delete selected', exact: true }).click();
+    await row('Alpha.md').waitFor({ state: 'detached' });
+    await row('Trash').click();
+    await row('Alpha.md').waitFor();
+    await row('Alpha.md').click();
+    await page.locator('.side-title__button--delete').click();
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    assert.equal(await row('Alpha.md').count(), 1, 'Cancel keeps a trashed file');
+    await page.locator('.side-title__button--delete').click();
+    await dialog.getByRole('button', { name: 'Delete permanently', exact: true }).click();
+    await row('Alpha.md').waitFor({ state: 'detached' });
+    assert.equal(await row('Beta.md').count(), 1, 'Deleting one file keeps the other trashed files');
+    await row('Trash').click();
+    await page.locator('.side-title__button--delete').click();
+    await dialog.getByRole('button', { name: 'Empty Trash', exact: true }).click();
+    await row('Beta.md').waitFor({ state: 'detached' });
+    await row('Gamma.md').waitFor({ state: 'detached' });
+    await page.waitForFunction(() => document.querySelector('[data-local-save-status]')
+      ?.getAttribute('data-local-save-status') === 'saved');
+    await page.reload();
+    await page.locator('.editor__inner').waitFor();
+    await ensureExplorerVisible(page);
+    const trash = row('Trash');
+    if (await trash.getAttribute('aria-expanded') !== 'true') await trash.click();
+    assert.equal(await row('Alpha.md').count(), 0);
+    assert.equal(await row('Beta.md').count(), 0);
+    assert.equal(await row('Gamma.md').count(), 0);
+    assert.equal(await row('Welcome file').count(), 1, 'Emptying Trash preserves active notes');
+  } finally {
+    await context.close();
+  }
+}
+
 async function assertPanelMotion(browser, appUrl) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   try {
@@ -1805,6 +1868,14 @@ async function main() {
     assert.equal(new URL(manifest.scope, manifestUrl).href, appUrl);
 
     browser = await chromium.launch({ headless: true });
+    if (process.argv.includes('--selection-only')) {
+      await assertFileSelectionAndTrash(browser, appUrl);
+      const firefoxBrowser = await firefox.launch({ headless: true });
+      try { await assertFileSelectionAndTrash(firefoxBrowser, appUrl); }
+      finally { await firefoxBrowser.close(); }
+      console.log('File selection and Trash deletion passed in Chromium and Firefox.');
+      return;
+    }
     await assertExplorerRootSelection(browser, appUrl);
     if (process.argv.includes('--explorer-only')) {
       const firefoxBrowser = await firefox.launch({ headless: true });
@@ -1818,6 +1889,7 @@ async function main() {
     }
     await assertWorkspaceCreation(browser, appUrl);
     await assertPanelMotion(browser, appUrl);
+    await assertFileSelectionAndTrash(browser, appUrl);
     const landingPage = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await landingPage.goto(`http://127.0.0.1:${port}/`);
     await landingPage.getByRole('link', { name: 'Notebook', exact: true }).click();

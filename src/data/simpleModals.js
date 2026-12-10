@@ -19,6 +19,22 @@ export default {
     'No',
     'Yes, delete',
   ),
+  itemsDeletion: simpleModal(
+    (config) => {
+      const parts = [];
+      if (config.moveCount) parts.push(`<p>Move <b>${config.moveCount} file${config.moveCount === 1 ? '' : 's'}</b> to Trash?</p>`);
+      if (config.permanentCount) parts.push(`<p>Permanently delete <b>${config.permanentCount} file${config.permanentCount === 1 ? '' : 's'}</b> from Trash or temporary notes? This cannot be undone.</p>`);
+      if (config.folderCount) parts.push(`<p>Remove <b>${config.folderCount} folder${config.folderCount === 1 ? '' : 's'}</b> after processing their files.</p>`);
+      return parts.join('');
+    },
+    'Cancel',
+    'Delete selected',
+  ),
+  permanentDeletion: simpleModal(
+    config => `<p>Permanently delete <b>${escapeHtml(config.item.name)}</b>? This cannot be undone.</p>`,
+    'Cancel',
+    'Delete permanently',
+  ),
   removeWorkspace: simpleModal(
     '<p>You are about to remove a workspace locally. Are you sure?</p>',
     'No',
@@ -45,8 +61,9 @@ export default {
     'Yes, delete all',
   ),
   trashDeletion: simpleModal(
-    '<p>Files in the trash are automatically deleted after 7 days of inactivity.</p>',
-    'Ok',
+    '<p>Permanently delete everything in Trash? This cannot be undone.</p>',
+    'Cancel',
+    'Empty Trash',
   ),
   unauthorizedName: simpleModal(
     config => `<p><b>${escapeHtml(config.item.name)}</b> is an unauthorized name.</p>`,

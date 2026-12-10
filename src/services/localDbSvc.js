@@ -455,7 +455,8 @@ const localDbSvc = {
         const request = dbStore.get(id);
         request.onsuccess = () => {
           const dbItem = request.result;
-          if (!dbItem || !dbItem.hash) {
+          if (!dbItem || !dbItem.hash || (contentTypes[dbItem.type]
+            && !store.state.file.itemsById[dbItem.id.split('/')[0]])) {
             onError();
           } else {
             this.hashMap[dbItem.type][dbItem.id] = dbItem.hash;
@@ -574,16 +575,19 @@ const localDbSvc = {
           try {
             // Load contentState from DB
             await localDbSvc.loadContentState(currentFile.id);
+            if (!store.state.file.itemsById[currentFile.id]) return;
             // Load content from DB
             try {
               await localDbSvc.loadItem(`${currentFile.id}/content`);
             } catch (err) {
+              if (!store.state.file.itemsById[currentFile.id]) return;
               // Failure (content is not available), go back to previous file
               const lastOpenedFile = store.getters['file/lastOpened'];
               store.commit('file/setCurrentId', lastOpenedFile.id);
               throw err;
             }
             // Set last opened file
+            if (!store.state.file.itemsById[currentFile.id]) return;
             store.dispatch('data/setLastOpenedId', currentFile.id);
           } catch (err) {
             console.error(err); // eslint-disable-line no-console
@@ -686,9 +690,9 @@ const localDbSvc = {
 
 const loader = type => fileId => localDbSvc.loadItem(`${fileId}/${type}`)
   // Item does not exist, create it
-  .catch(() => store.commit(`${type}/setItem`, {
-    id: `${fileId}/${type}`,
-  }));
+  .catch(() => {
+    if (store.state.file.itemsById[fileId]) store.commit(`${type}/setItem`, { id: `${fileId}/${type}` });
+  });
 localDbSvc.loadContentState = loader('contentState');
 
 export default localDbSvc;

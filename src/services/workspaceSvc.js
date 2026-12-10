@@ -187,6 +187,11 @@ export default {
     store.commit('content/deleteItem', `${fileId}/content`);
     // Delete the contentState
     store.commit('contentState/deleteItem', `${fileId}/contentState`);
+    store.commit('syncedContent/deleteItem', `${fileId}/syncedContent`);
+    ['syncLocation', 'publishLocation'].forEach((type) => {
+      store.getters[`${type}/items`].filter(item => item.fileId === fileId)
+        .forEach(item => store.commit(`${type}/deleteItem`, item.id));
+    });
   },
 
   /**

@@ -15,13 +15,18 @@ The file explorer is accessible using the button in left corner of the navigatio
 
 All your files and folders are presented as a tree in the file explorer. You can switch from one to another by clicking a file in the tree.
 
+## Select multiple files
+
+Use **Ctrl-click** (or **Cmd-click** on Mac) to add or remove individual files. Use **Shift-click** to select a range of visible files. The Delete button works on the whole selection; **Escape** clears the selection.
+
+
 ## Rename a file
 
 You can rename the current file by clicking the file name in the navigation bar or by clicking the **Rename** button in the file explorer.
 
 ## Delete a file
 
-You can delete the current file by clicking the **Remove** button in the file explorer. The file will be moved into the **Trash** folder and automatically deleted after 7 days of inactivity.
+You can delete the current file by clicking the **Remove** button in the file explorer. The file will be moved into the **Trash** folder and automatically deleted after 7 days of inactivity. Open **Trash** and choose **Delete permanently** to remove a selected file, or select **Trash** and choose **Empty Trash**. Permanent deletion asks for confirmation.
 
 ## Export a file
 

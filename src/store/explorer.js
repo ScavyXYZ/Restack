@@ -27,6 +27,15 @@ class Node {
     }
   }
 
+  get isInTrash() {
+    const visited = new Set();
+    for (let node = this; node && !visited.has(node); node = node.parentNode) {
+      if (node.isTrash) return true;
+      visited.add(node);
+    }
+    return false;
+  }
+
   sortChildren() {
     if (this.isFolder) {
       this.folders.sort(compare);
@@ -59,6 +68,8 @@ export default {
   namespaced: true,
   state: {
     selectedId: null,
+    selectedIds: [],
+    selectionAnchorId: null,
     editingId: null,
     dragSourceId: null,
     dragTargetId: null,
@@ -66,7 +77,16 @@ export default {
     openNodes: {},
   },
   mutations: {
-    setSelectedId: setter('selectedId'),
+    setSelectedId(state, id) {
+      state.selectedId = id || null;
+      state.selectedIds = id ? [id] : [];
+      state.selectionAnchorId = id || null;
+    },
+    setSelection(state, { ids, primaryId, anchorId }) {
+      state.selectedIds = [...new Set(ids)];
+      state.selectedId = state.selectedIds.includes(primaryId) ? primaryId : state.selectedIds.at(-1) || null;
+      state.selectionAnchorId = anchorId;
+    },
     setEditingId: setter('editingId'),
     setDragSourceId: setter('dragSourceId'),
     setDragTargetId: setter('dragTargetId'),
@@ -148,6 +168,18 @@ export default {
     },
     nodeMap: (state, { nodeStructure }) => nodeStructure.nodeMap,
     rootNode: (state, { nodeStructure }) => nodeStructure.rootNode,
+    visibleNodes: ({ openNodes }, { rootNode }) => {
+      const result = [];
+      const visit = (node) => {
+        if (!node.isRoot && node.item.id !== 'fake') result.push(node);
+        if (node.isFolder && (node.isRoot || openNodes[node.item.id])) {
+          [...node.folders, ...node.files].forEach(visit);
+        }
+      };
+      visit(rootNode);
+      return result;
+    },
+    selectedNodes: ({ selectedIds }, { nodeMap }) => selectedIds.map(id => nodeMap[id]).filter(Boolean),
     newChildNodeParent: (state, getters) => getParent(state.newChildNode, getters),
     selectedNode: ({ selectedId }, { nodeMap }) => nodeMap[selectedId] || nilFileNode,
     selectedNodeFolder: (state, getters) => getFolder(getters.selectedNode, getters),
@@ -167,6 +199,35 @@ export default {
     },
   },
   actions: {
+    selectNode({ state, getters, commit }, { id, range = false, toggle = false }) {
+      const node = getters.nodeMap[id];
+      if (!node) return false;
+      if (node.isTrash || node.isTemp || (!range && !toggle)) {
+        commit('setSelectedId', id);
+        return true;
+      }
+      let ids;
+      let anchorId = id;
+      if (range) {
+        const visible = getters.visibleNodes.map(item => item.item.id);
+        const start = visible.indexOf(state.selectionAnchorId);
+        const end = visible.indexOf(id);
+        const rangeIds = start < 0 || end < 0 ? [id]
+          : visible.slice(Math.min(start, end), Math.max(start, end) + 1)
+            .filter(value => !['trash', 'temp'].includes(value));
+        ids = toggle ? [...state.selectedIds, ...rangeIds] : rangeIds;
+        anchorId = start < 0 ? id : state.selectionAnchorId;
+      } else {
+        ids = state.selectedIds.includes(id) ? state.selectedIds.filter(value => value !== id)
+          : [...state.selectedIds.filter(value => !['trash', 'temp'].includes(value)), id];
+      }
+      commit('setSelection', { ids, primaryId: id, anchorId });
+      return true;
+    },
+    selectAll({ getters, commit }) {
+      const ids = getters.visibleNodes.filter(node => !node.isTrash && !node.isTemp).map(node => node.item.id);
+      commit('setSelection', { ids, primaryId: ids.at(-1), anchorId: ids[0] });
+    },
     openNode({
       state,
       getters,
