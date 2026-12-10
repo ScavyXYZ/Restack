@@ -1822,10 +1822,26 @@ async function assertWelcomeHtmlExport(browser, appUrl) {
   const context = await browser.newContext({ serviceWorkers: 'block' });
   try {
     const page = await context.newPage();
-    await page.goto(appUrl);
-    await page.locator('.editor__inner').waitFor();
-    await dismissPrompts(page);
     const markdown = await fs.readFile(path.join(__dirname, '../src/data/welcomeFile.md'), 'utf8');
+    const previousWelcome = await fs.readFile(path.join(__dirname, 'unit/fixtures/legacyWelcome.md'), 'utf8');
+    const landingUrl = new URL('/', appUrl).href;
+    await page.goto(landingUrl);
+    const legacyContent = { id: 'legacy-welcome/content', type: 'content', text: previousWelcome, properties: '\n', comments: {}, discussions: {}, hash: 1, tx: 1 };
+    await seedWorkspaceDatabase(page, 'main', [
+      { id: 'legacy-welcome', type: 'file', name: 'Welcome file', parentId: null, hash: 1, tx: 1 },
+      legacyContent,
+    ]);
+    await page.goto(appUrl);
+    await page.waitForFunction(() => document.querySelector('.editor__inner')?.textContent.includes('Оформлення під себе'));
+    await dismissPrompts(page);
+    await waitForStoredDocument(page, 'Оформлення під себе');
+    const personalMarker = 'PERSONAL_WELCOME_MUST_SURVIVE';
+    await page.goto(landingUrl);
+    await seedWorkspaceDatabase(page, 'main', [{ ...legacyContent, text: `${previousWelcome}\n${personalMarker}`, tx: 100 }]);
+    await page.goto(appUrl);
+    await page.waitForFunction(marker => document.querySelector('.editor__inner')?.textContent.includes(marker), personalMarker);
+    assert.doesNotMatch(await page.locator('.editor__inner').textContent(), /Оформлення під себе/,
+      'A modified legacy Welcome note is never replaced by the new guide');
     await openMenu(page, 'Import/export');
     await page.locator('#import-markdown-file-input').setInputFiles({
       name: 'Welcome file.md', mimeType: 'text/markdown', buffer: Buffer.from(markdown),
@@ -1845,14 +1861,14 @@ async function assertWelcomeHtmlExport(browser, appUrl) {
         const document = parsed.window.document;
         const root = document.querySelector('.stackedit__html');
         assert.deepEqual([...root.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(node => node.textContent), expected.headings,
-          'Downloaded Welcome file keeps every heading, through the final UML section');
+          'Downloaded Welcome file keeps every heading, through the final Restack guide section');
         assert.deepEqual([...root.querySelectorAll('p')].filter(node => !node.closest('svg')).map(node => node.textContent), expected.paragraphs,
           'Downloaded Welcome file keeps every paragraph');
         assert.deepEqual([...root.querySelectorAll('td,th')].map(node => node.textContent), expected.cells,
           'Downloaded Welcome file keeps every table cell');
         assert.equal(root.querySelectorAll('.katex').length, 2, 'Both Welcome formulas are rendered');
         assert.equal(root.querySelectorAll('svg[id^="mermaid-svg-"]').length, 2, 'Both final Welcome diagrams are exported');
-        assert.match(root.lastElementChild.textContent, /Rhombus/);
+        assert.match(root.lastElementChild.textContent, /Репозиторій Restack/);
         assert.equal(parsed.window.getComputedStyle(document.body).position, 'static');
         assert.equal(parsed.window.getComputedStyle(document.body).overflow, 'visible', 'Editor styles cannot lock scrolling in the downloaded HTML');
         assert.equal(parsed.window.getComputedStyle(document.querySelector('.stackedit__right')).position, 'relative');

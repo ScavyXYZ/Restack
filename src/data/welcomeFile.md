@@ -1,105 +1,105 @@
 # Welcome to Restack!
 
-Hi! I'm your first Markdown file in **Restack**. If you want to learn about Restack, you can read me. If you want to play with Markdown, you can edit me. Once you have finished with me, you can create new files by opening the **file explorer** on the left corner of the navigation bar.
+**Restack** — блокнот для нотаток у Markdown. Пишіть, упорядковуйте файли в папки та переглядайте результат поруч із текстом. Почати можна без облікового запису.
 
+Ця нотатка — короткий посібник. Її можна редагувати, перейменувати або видалити.
 
-# Files
+## Створіть першу нотатку
 
-Restack stores your files in your browser, which means all your files are automatically saved locally and are accessible **offline!**
+Відкрийте файлову панель кнопкою з папкою у верхньому лівому куті. Натисніть **New file**, введіть назву й підтвердьте Enter. Щоб перейменувати відкритий файл, натисніть його назву у верхній панелі.
 
-## Create files and folders
+Кнопки над текстом додають заголовки, посилання, списки, таблиці та форматування. Перегляд можна ввімкнути або приховати кнопкою **Toggle side preview** між редактором і результатом.
 
-The file explorer is accessible using the button in left corner of the navigation bar. You can create a new file by clicking the **New file** button in the file explorer. You can also create folders by clicking the **New folder** button.
+Спробуйте вставити у свою нотатку:
 
-## Switch to another file
+```markdown
+**На сьогодні**
 
-All your files and folders are presented as a tree in the file explorer. You can switch from one to another by clicking a file in the tree.
+- [x] Створити нотатку
+- [ ] Записати головну думку
+- [ ] Зберегти резервну копію
 
-## Select multiple files
+Короткі фрагменти коду позначайте `так`.
+```
 
-Use **Ctrl-click** (or **Cmd-click** on Mac) to add or remove individual files. Use **Shift-click** to select a range of visible files. The Delete button works on the whole selection; **Escape** clears the selection.
+## Простори й папки
 
+**Простір** — окремий набір файлів і папок. Наприклад, створіть простори «Особисте» та «Робота», а всередині кожного використовуйте папки для тем чи проєктів.
 
-## Rename a file
+Натисніть кнопку перемикання біля назви простору над файловим списком. Там можна відкрити інший простір або вибрати **New workspace**. Для папки натисніть **New folder**; файли можна перетягувати між папками та назад у корінь.
 
-You can rename the current file by clicking the file name in the navigation bar or by clicking the **Rename** button in the file explorer.
+## Пошук і вибір файлів
 
-## Delete a file
+**Search workspace** — кнопка з лупою. Вона шукає назви та текст у поточному просторі, включно з вкладеними папками й ще не відкритими файлами. Кошик і тимчасові файли не входять у результати.
 
-You can delete the current file by clicking the **Remove** button in the file explorer. The file will be moved into the **Trash** folder and automatically deleted after 7 days of inactivity. Open **Trash** and choose **Delete permanently** to remove a selected file, or select **Trash** and choose **Empty Trash**. Permanent deletion asks for confirmation.
+- **Ctrl + клік** або **Cmd + клік** на Mac додає чи прибирає окремий файл із вибору.
+- **Shift + клік** вибирає діапазон видимих файлів.
+- **Escape** скидає вибір.
 
-## Export a file
+Кнопка видалення працює з усіма вибраними файлами.
 
-You can export the current file as Markdown or fixed styled HTML. HTML downloads include their styles and rendering assets so formatting travels with the document when opened away from Restack. Links and image URLs in the note remain external and may need an internet connection. Use the browser's **Print** command to print or save as PDF.
+## Оформлення під себе
 
+Натисніть **Appearance** — кнопку з шестірнею справа у верхній панелі. Або відкрийте **Menu → Settings → Appearance**.
 
-# Search your workspace
+Оберіть світлий **Light** чи темний **Dark** режим і палітру: **Graphite**, **Sage**, **Ocean**, **Clay** або **Lavender**. Зміни видно одразу. **OK** зберігає вибір у цьому браузері, а **Cancel** повертає попереднє оформлення.
 
-Choose **Search workspace** in the navigation bar to find document names and Markdown content in the current workspace, including nested folders and documents you have not opened yet. Search results skip Trash and Temp.
+## Де зберігаються нотатки
 
+Основна версія Restack зберігає нотатки локально в цьому браузері. Статус **Saving locally…** означає, що зміни ще записуються; **Saved locally** підтверджує збереження.
 
-# Back up your workspace
+Після завантаження й кешування застосунку можна працювати офлайн. Зовнішні зображення та посилання можуть потребувати інтернету.
 
-Choose **Export workspace backup** in the file explorer to download a JSON snapshot of the current workspace. Keep a copy outside this browser so you can restore it if browser storage is cleared.
+> Перед очищенням даних сайту або переходом на інший пристрій експортуйте резервну копію. Очищення сховища браузера прибирає локальні нотатки.
 
+## Експорт і резервні копії
 
-# Import files
+| Що потрібно | Як зробити |
+| --- | --- |
+| Зберегти одну нотатку як Markdown | Menu → Import/export → Export as Markdown |
+| Отримати оформлений документ | Menu → Import/export → Export as HTML |
+| Зберегти поточний простір | Export workspace backup у файловій панелі або Menu → Workspace backups |
+| Повернути файли з резервної копії | Menu → Workspace backups → Import workspace backup |
+| Надрукувати або зберегти PDF | Menu → Print, далі діалог друку браузера |
 
-Use **Import/export** to import Markdown or HTML files from your device. HTML is sanitized before it is shown in the preview.
+HTML містить стилі, формули та готові діаграми. Зображення за зовнішніми адресами залишаються зовнішніми. JSON-копія простору зберігає його файли й папки; тримайте її також поза цим браузером.
 
-# Markdown extensions
+## Кошик
 
-Restack extends the standard Markdown syntax by adding extra **Markdown extensions**, providing you with some nice features.
+Видалені файли спочатку потрапляють у **Trash**. Звідти їх можна перетягнути назад у папку. Для остаточного видалення виберіть **Delete permanently**, а для всього кошика — **Empty Trash**. Restack запитає підтвердження.
 
-> **ProTip:** You can disable any **Markdown extension** in the **File properties** dialog.
+Кошик не замінює резервну копію: його старий вміст може очищатися після семи днів неактивності простору.
 
+## Формули й діаграми
 
-## SmartyPants
-
-SmartyPants converts ASCII punctuation characters into "smart" typographic punctuation HTML entities. For example:
-
-|                |ASCII                          |HTML                         |
-|----------------|-------------------------------|-----------------------------|
-|Single backticks|`'Isn't this fun?'`            |'Isn't this fun?'            |
-|Quotes          |`"Isn't this fun?"`            |"Isn't this fun?"            |
-|Dashes          |`-- is en-dash, --- is em-dash`|-- is en-dash, --- is em-dash|
-
-
-## KaTeX
-
-You can render LaTeX mathematical expressions using [KaTeX](https://khan.github.io/KaTeX/):
-
-The *Gamma function* satisfying $\Gamma(n) = (n-1)!\quad\forall n\in\mathbb N$ is via the Euler integral
+Формули можна записувати прямо в тексті: наприклад, $3 \times 25 = 75$ хвилин роботи. Окремий математичний вираз оточіть подвійними знаками долара:
 
 $$
-\Gamma(z) = \int_0^\infty t^{z-1}e^{-t}dt\,.
+t_{\text{разом}} = t_{\text{робота}} + t_{\text{перерва}}
 $$
 
-> You can find more information about **LaTeX** mathematical expressions [here](http://meta.math.stackexchange.com/questions/5020/mathjax-basic-tutorial-and-quick-reference).
+Блок коду з позначкою `mermaid` перетворюється на діаграму. Так можна показати шлях нотатки:
 
+```mermaid
+flowchart LR
+    A[Нотатка] --> B[Перегляд]
+    B --> C[Експорт або резервна копія]
+```
 
-## UML diagrams
-
-You can render UML diagrams using [Mermaid](https://mermaidjs.github.io/). For example, this will produce a sequence diagram:
+А так — пояснити автозбереження Restack:
 
 ```mermaid
 sequenceDiagram
-Alice ->> Bob: Hello Bob, how are you?
-Bob-->>John: How about you John?
-Bob--x Alice: I am good thanks!
-Bob-x John: I am good thanks!
-Note right of John: Bob thinks a long<br/>long time, so long<br/>that the text does<br/>not fit on a row.
-
-Bob-->Alice: Checking with John...
-Alice->John: Yes... John, how are you?
+    participant You as Ви
+    participant Restack
+    participant Browser as Цей браузер
+    You->>Restack: Змінюєте нотатку
+    Restack->>Browser: Автозбереження
+    Browser-->>Restack: Збережено локально
 ```
 
-And this will produce a flow chart:
+## Почніть із власної нотатки
 
-```mermaid
-graph LR
-A[Square Rect] -- Link text --> B((Circle))
-A --> C(Round Rect)
-B --> D{Rhombus}
-C --> D
-```
+Натисніть **New file** і запишіть те, над чим зараз працюєте. Цей посібник можна залишити поруч або прибрати, коли він більше не потрібен.
+
+[Сайт Restack](https://scavyxyz.github.io/Restack/) · [Репозиторій Restack](https://github.com/ScavyXYZ/Restack)
