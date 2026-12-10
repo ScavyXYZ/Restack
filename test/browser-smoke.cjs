@@ -3421,7 +3421,7 @@ async function main() {
       { timeout: 15_000 },
     );
     assert.equal(await embedded.getByRole('button', {
-      name: 'Close StackEdit',
+      name: 'Close Tykho',
       exact: true,
     }).count(), 1, 'Embedded mode retains its close control');
     await embedded.locator('.editor__inner').fill('EMBEDDED_EDIT_MARKER');
@@ -3443,7 +3443,7 @@ async function main() {
     });
     assert.equal(embeddedState.parentId, 'temp', 'Embedded documents remain in the Temp folder');
     assert.match(embeddedState.text, /EMBEDDED_EDIT_MARKER/);
-    await embedded.getByRole('button', { name: 'Close StackEdit', exact: true }).click();
+    await embedded.getByRole('button', { name: 'Close Tykho', exact: true }).click();
     await lightHost.waitForFunction(
       () => window.__stackeditMessages.some(message => message.data.type === 'close'),
       undefined,

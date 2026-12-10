@@ -1,18 +1,21 @@
 // Optical material belongs to the chrome. The writing surface stays quiet.
 .app {
-  --glass-canvas: #eef0f2;
-  --glass-surface: #fafbfc;
-  --glass-preview: #f5f6f7;
-  --glass-chrome: rgb(241 243 245 / 96%);
-  --glass-floating: #fafbfc;
-  --glass-text: #24364b;
-  --glass-muted: #52677e;
-  --glass-line: rgb(72 102 136 / 18%);
+  --glass-canvas: #e9ede7;
+  --glass-surface: #f7f9f4;
+  --glass-preview: #f0f4ed;
+  --glass-chrome: rgb(237 241 233 / 96%);
+  --glass-floating: #f7f9f4;
+  --glass-text: #2b3930;
+  --glass-muted: #536558;
+  --glass-line: rgb(70 99 76 / 18%);
   --glass-highlight: rgb(255 255 255 / 85%);
-  --glass-hover: rgb(68 113 162 / 10%);
-  --glass-selected: #e1e8ee;
-  --glass-accent: #1265ab;
-  --glass-shadow: 0 12px 32px rgb(37 60 88 / 10%);
+  --glass-hover: rgb(69 102 74 / 9%);
+  --glass-selected: #dce6d7;
+  --glass-accent: #45664a;
+  --glass-action: #45664a;
+  --glass-on-action: #fff;
+  --glass-action-hover: #36543b;
+  --glass-shadow: 0 12px 32px rgb(35 55 39 / 10%);
   color: var(--glass-text);
   background: var(--glass-canvas);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -20,18 +23,21 @@
 }
 
 .app.app--dark {
-  --glass-canvas: #101316;
-  --glass-surface: #14181c;
-  --glass-preview: #171c21;
-  --glass-chrome: rgb(25 30 35 / 96%);
-  --glass-floating: #1d242b;
-  --glass-text: #e0e8f4;
-  --glass-muted: #a5b6cb;
-  --glass-line: rgb(193 207 222 / 11%);
-  --glass-highlight: rgb(224 236 248 / 8%);
-  --glass-hover: rgb(162 201 248 / 10%);
-  --glass-selected: #29343f;
-  --glass-accent: #b3d6f7;
+  --glass-canvas: #151b19;
+  --glass-surface: #19211e;
+  --glass-preview: #1d2722;
+  --glass-chrome: rgb(28 37 33 / 96%);
+  --glass-floating: #222e28;
+  --glass-text: #e4eae3;
+  --glass-muted: #afbbb0;
+  --glass-line: rgb(176 195 178 / 14%);
+  --glass-highlight: rgb(223 236 219 / 8%);
+  --glass-hover: rgb(172 196 165 / 10%);
+  --glass-selected: #324439;
+  --glass-accent: #acc4a5;
+  --glass-action: #bfd0b5;
+  --glass-on-action: #243127;
+  --glass-action-hover: #d0dfc7;
   --glass-shadow: 0 12px 36px rgb(0 0 0 / 24%);
   color-scheme: dark;
 }
@@ -268,7 +274,7 @@
 
 .app .modal {
   z-index: 200;
-  background: rgb(6 15 28 / 48%);
+  background: rgb(10 20 15 / 48%);
   backdrop-filter: blur(10px);
 }
 
@@ -298,10 +304,10 @@
 .app .modal__inner-1--settings .tabs { background: var(--glass-floating); }
 .app .code-editor { caret-color: var(--glass-accent); }
 .app .textfield[disabled] { color: var(--glass-muted); background: var(--glass-preview); }
-.app.app--dark .prism :is(.token.comment, .token.prolog) { color: #a2b4c9; }
-.app.app--dark .prism :is(.token.atrule, .token.keyword, .token.attr-value) { color: #a9d3ff; }
-.app.app--dark .prism :is(.token.boolean, .token.number, .token.property) { color: #eeb6d2; }
-.app.app--dark .prism :is(.token.string, .token.selector) { color: #b3d9b8; }
+.app.app--dark .prism :is(.token.comment, .token.prolog) { color: #afbbb0; }
+.app.app--dark .prism :is(.token.atrule, .token.keyword, .token.attr-value) { color: #bfd0b5; }
+.app.app--dark .prism :is(.token.boolean, .token.number, .token.property) { color: #d5c7ad; }
+.app.app--dark .prism :is(.token.string, .token.selector) { color: #bfd0b5; }
 
 .app .textfield,
 .app .text-input:not(.navigation-bar__title) {
@@ -312,27 +318,43 @@
 }
 
 .app .button.button--resolve {
-  color: #fff;
-  background: #1265ab;
+  color: var(--glass-on-action);
+  background: var(--glass-action);
   border-radius: 8px;
   font-size: 15px;
   font-weight: 550;
 }
 
 .app .button.button--resolve:not(:disabled):hover {
-  color: #fff;
-  background: #0b548f;
+  color: var(--glass-on-action);
+  background: var(--glass-action-hover);
 }
 
-.app.app--dark .button.button--resolve {
-  color: #0a233a;
-  background: #a1d4ff;
+.app input[type="checkbox"] { accent-color: var(--glass-accent); outline: none; }
+.app input[type="checkbox"]:focus-visible { outline: 3px solid var(--glass-accent); outline-offset: 2px; }
+.app .preview a { color: var(--glass-accent); }
+.app .preview blockquote { color: var(--glass-muted); border-left-color: var(--glass-line); }
+.app .markdown-highlighting .blockquote { color: var(--glass-muted); }
+.app .tabs__tab > a { color: var(--glass-muted); }
+.app .tabs__tab--active > a { color: var(--glass-accent); border-bottom-color: var(--glass-accent); }
+
+.app.app .workspace-search {
+  color: var(--glass-text);
+  background: var(--glass-floating);
+  border-color: var(--glass-muted);
 }
 
-.app.app--dark .button.button--resolve:not(:disabled):hover {
-  color: #0a233a;
-  background: #bce1ff;
+.app .workspace-search :focus-visible {
+  outline: 3px solid var(--glass-accent);
+  outline-offset: 2px;
 }
+
+.app .workspace-search .workspace-search__result--active {
+  background: var(--glass-selected);
+  box-shadow: inset 3px 0 var(--glass-accent);
+}
+
+.app .workspace-search mark { background: #dce5b7; color: #283320; }
 
 .app .context-menu__inner,
 .app .workspace-search {
@@ -393,5 +415,5 @@
     background: var(--glass-floating);
     backdrop-filter: none;
   }
-  .app .modal { backdrop-filter: none; background: rgb(6 15 28 / 80%); }
+  .app .modal { backdrop-filter: none; background: rgb(10 20 15 / 80%); }
 }

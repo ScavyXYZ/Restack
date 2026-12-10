@@ -84,16 +84,17 @@ const webpackConfig = merge(baseWebpackConfig, {
       ],
     }),
     new FaviconsWebpackPlugin({
-      logo: resolve('src/assets/favicon.png'),
+      logo: resolve('src/assets/favicon.svg'),
       mode: 'webapp',
       favicons: {
-        appName: 'StackEdit',
-        appDescription: 'Full-featured, open-source Markdown editor',
+        appName: 'Tykho',
+        appDescription: 'A quiet, local Markdown notebook',
         display: 'standalone',
         orientation: 'any',
         start_url: '../',
         scope: '../',
-        background_color: '#ffffff',
+        background: '#151b19',
+        theme_color: '#151b19',
       },
     }),
     new GenerateSW({

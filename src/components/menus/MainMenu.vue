@@ -47,7 +47,7 @@
     </menu-entry>
     <menu-entry @click.native="about">
       <template #icon><icon-help-circle></icon-help-circle></template>
-      About StackEdit
+      About Tykho
     </menu-entry>
   </div>
 </template>
