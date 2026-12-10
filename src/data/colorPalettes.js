@@ -31,7 +31,7 @@ export const colorPalettes = [
     ['#171717', '#1e1e1e', '#242424', '#292929', '#e8e8e8', '#b6b6b6', '#3c3c3c', '#bdbdbd', '#d3d3d3', '#252525', '#e6e6e6']),
 ];
 
-export const getColorPalette = id => colorPalettes.find(item => item.id === id) || colorPalettes[0];
+export const getColorPalette = id => colorPalettes.find(item => item.id === id) || colorPalettes.find(item => item.id === 'graphite');
 
 export const paletteVariables = (id) => {
   const selected = getColorPalette(id);

@@ -86,7 +86,7 @@ export default {
     error: null,
     palettes: colorPalettes,
     themes: [{ id: 'light', name: 'Light' }, { id: 'dark', name: 'Dark' }],
-    draftAppearance: { colorTheme: 'dark', colorPalette: 'sage' },
+    draftAppearance: { colorTheme: 'dark', colorPalette: 'graphite' },
   }),
   computed: {
     ...mapGetters('modal', [

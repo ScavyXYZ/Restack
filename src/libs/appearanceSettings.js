@@ -7,7 +7,7 @@ export const readAppearanceSettings = (source) => {
     throw new Error('Settings must be a YAML mapping.');
   }
   const colorTheme = settings.colorTheme ?? 'dark';
-  const colorPalette = settings.colorPalette ?? 'sage';
+  const colorPalette = settings.colorPalette ?? 'graphite';
   if (!['light', 'dark'].includes(colorTheme)) {
     throw new Error('Choose a light or dark color theme.');
   }

@@ -6,6 +6,7 @@
     <div class="explorer-node__item" v-else :style="{paddingLeft: leftPadding}" @click="onItemClick" draggable="true" @dragstart.stop="setDragSourceId" @dragend.stop="setDragTarget()">
       {{node.item.name}}
     </div>
+    <transition :css="false" @enter="expandFolder" @leave="collapseFolder" @enter-cancelled="cancelFolderAnimation" @leave-cancelled="cancelFolderAnimation">
     <div class="explorer-node__children" v-if="node.isFolder && isOpen">
       <explorer-node v-for="node in node.folders" :key="node.item.id" :node="node" :depth="depth + 1"></explorer-node>
       <div v-if="newChild" class="explorer-node__new-child" :class="{'explorer-node__new-child--folder': newChild.isFolder}" :style="{paddingLeft: childLeftPadding}" @click.stop>
@@ -13,6 +14,7 @@
       </div>
       <explorer-node v-for="node in node.files" :key="node.item.id" :node="node" :depth="depth + 1"></explorer-node>
     </div>
+    </transition>
   </div>
 </template>
 
@@ -21,6 +23,8 @@ import { mapMutations, mapActions } from 'vuex';
 import workspaceSvc from '../services/workspaceSvc';
 import explorerSvc from '../services/explorerSvc';
 import store from '../store';
+
+const folderAnimations = new WeakMap();
 
 export default {
   name: 'explorer-node', // Required for recursivity
@@ -87,6 +91,34 @@ export default {
     },
   },
   methods: {
+    animateFolder(element, opening, done) {
+      const height = element.getBoundingClientRect().height;
+      this.cancelFolderAnimation(element);
+      if (this.node.isRoot || !element.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        done();
+        return;
+      }
+      const animation = element.animate([
+        { height: opening ? '0px' : `${height}px`, opacity: opening ? 0 : 1, overflow: 'hidden' },
+        { height: opening ? `${element.scrollHeight}px` : '0px', opacity: opening ? 1 : 0, overflow: 'hidden' },
+      ], { duration: 220, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      folderAnimations.set(element, animation);
+      animation.finished.then(() => {
+        folderAnimations.delete(element);
+        done();
+      }).catch(() => {});
+    },
+    expandFolder(element, done) {
+      this.animateFolder(element, true, done);
+    },
+    collapseFolder(element, done) {
+      this.animateFolder(element, false, done);
+    },
+    cancelFolderAnimation(element) {
+      const animation = folderAnimations.get(element);
+      if (animation) animation.cancel();
+      folderAnimations.delete(element);
+    },
     ...mapMutations('explorer', [
       'setEditingId',
     ]),

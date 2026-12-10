@@ -27,6 +27,21 @@ const browse = document.querySelector('.sample-browse');
 const folderIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5h6l2 2h10v13H3V7Z"/><path d="M3 10h18"/></svg>';
 let activeNote;
 let activeFolder;
+let workspaceId = 'personal';
+const workspaceOptions = document.querySelector('#workspace-options');
+const workspaceButtons = [...workspaceOptions.querySelectorAll('[data-workspace]')];
+
+function closeWorkspaceList(restoreFocus = false) {
+  workspaceOptions.hidden = true;
+  workspaceSelect.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) workspaceSelect.focus();
+}
+
+function openWorkspaceList() {
+  workspaceOptions.hidden = false;
+  workspaceSelect.setAttribute('aria-expanded', 'true');
+  workspaceButtons.find(button => button.dataset.workspace === workspaceId).focus();
+}
 
 function closeDemoSidebar() {
   notebook.classList.remove('notebook--browse');
@@ -81,7 +96,7 @@ function updateDemoSource() {
 
 function renderDemoWorkspace() {
   tree.replaceChildren();
-  const folders = demoWorkspaces[workspaceSelect.value];
+  const folders = demoWorkspaces[workspaceId];
   folders.forEach((folder, index) => {
     const toggle = document.createElement('button');
     toggle.type = 'button';
@@ -90,11 +105,16 @@ function renderDemoWorkspace() {
     toggle.append(document.createTextNode(folder.name));
     toggle.setAttribute('aria-expanded', 'true');
     const notes = document.createElement('div');
+    notes.className = 'sample-folder-children';
+    const content = document.createElement('div');
+    content.className = 'sample-folder-content';
+    notes.append(content);
     notes.id = `demo-folder-${index}`;
     toggle.setAttribute('aria-controls', notes.id);
     toggle.addEventListener('click', () => {
-      notes.hidden = !notes.hidden;
-      toggle.setAttribute('aria-expanded', String(!notes.hidden));
+      const collapsed = notes.classList.toggle('sample-folder-children--collapsed');
+      notes.inert = collapsed;
+      toggle.setAttribute('aria-expanded', String(!collapsed));
     });
     folder.notes.forEach(note => {
       const button = document.createElement('button');
@@ -114,14 +134,53 @@ function renderDemoWorkspace() {
         closeDemoSidebar();
         if (wasBrowsing) browse.focus();
       });
-      notes.append(button);
+      content.append(button);
     });
     tree.append(toggle, notes);
   });
   tree.querySelector('.sample-note').click();
 }
 
-workspaceSelect.addEventListener('change', renderDemoWorkspace);
+workspaceSelect.addEventListener('click', () => {
+  if (workspaceOptions.hidden) openWorkspaceList();
+  else closeWorkspaceList();
+});
+workspaceSelect.addEventListener('keydown', (event) => {
+  if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+    event.preventDefault();
+    openWorkspaceList();
+  }
+});
+workspaceButtons.forEach((button, index) => {
+  button.addEventListener('click', () => {
+    workspaceId = button.dataset.workspace;
+    workspaceSelect.querySelector('span').textContent = button.textContent;
+    workspaceButtons.forEach(option => option.setAttribute('aria-selected', String(option === button)));
+    renderDemoWorkspace();
+    closeWorkspaceList(true);
+  });
+  button.addEventListener('keydown', (event) => {
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+    if (!keys.includes(event.key)) return;
+    event.preventDefault();
+    let next = index + (event.key === 'ArrowDown' ? 1 : -1);
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = workspaceButtons.length - 1;
+    workspaceButtons[(next + workspaceButtons.length) % workspaceButtons.length].focus();
+  });
+});
+workspaceOptions.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    event.stopPropagation();
+    closeWorkspaceList(true);
+  } else if (event.key === 'Tab') closeWorkspaceList(true);
+});
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.notebook__workspace')) closeWorkspaceList();
+});
+document.addEventListener('focusin', (event) => {
+  if (!event.target.closest('.notebook__workspace')) closeWorkspaceList();
+});
 browse.addEventListener('click', () => {
   const expanded = notebook.classList.toggle('notebook--browse');
   browse.setAttribute('aria-expanded', String(expanded));

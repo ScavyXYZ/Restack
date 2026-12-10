@@ -93,8 +93,8 @@ const webpackConfig = merge(baseWebpackConfig, {
         orientation: 'any',
         start_url: '../',
         scope: '../',
-        background: '#151b19',
-        theme_color: '#151b19',
+        background: '#171717',
+        theme_color: '#171717',
       },
     }),
     new GenerateSW({

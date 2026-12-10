@@ -34,7 +34,8 @@ describe('appearance preferences', () => {
     expect(() => readAppearanceSettings('colorPalette: missing')).toThrow('Choose Sage');
     expect(() => readAppearanceSettings('- sage')).toThrow('mapping');
     expect(() => readAppearanceSettings('colorTheme: system')).toThrow('light or dark');
-    expect(getColorPalette('missing').id).toBe('sage');
+    expect(readAppearanceSettings('')).toEqual({ colorTheme: 'dark', colorPalette: 'graphite' });
+    expect(getColorPalette('missing').id).toBe('graphite');
     expect(paletteVariables('ocean')['--palette-light-surface']).toBe('#f8fafc');
     expect(paletteVariables('ocean')['--palette-dark-surface']).toBe('#19232d');
   });

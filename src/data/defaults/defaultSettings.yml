@@ -1,7 +1,7 @@
 # light or dark
 colorTheme: dark
 # sage, ocean, clay, lavender, or graphite
-colorPalette: sage
+colorPalette: graphite
 # Adjust font size in editor and preview
 fontSizeFactor: 1
 # Adjust maximum text width in editor and preview

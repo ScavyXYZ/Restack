@@ -337,7 +337,7 @@ async function assertAppearancePreferences(browser, appUrl) {
     }
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
     await dialog.waitFor({ state: 'hidden' });
-    assert.equal(await page.locator('.app').getAttribute('data-palette'), 'sage',
+    assert.equal(await page.locator('.app').getAttribute('data-palette'), 'graphite',
       'Cancel restores the previous palette');
     assert.equal(await page.locator('.app').evaluate(el => el.classList.contains('app--dark')), true,
       'Cancel restores the previous theme');
@@ -987,6 +987,10 @@ async function assertExplorerRootSelection(browser, appUrl) {
     await note.waitFor();
     await createExplorerItem(page, 'Explorer sibling', true);
     await row(children(nested), 'Explorer sibling').waitFor();
+
+    // Geometry assertions need the final layout after folder transitions settle.
+    await page.waitForFunction(() => !document.querySelector('.explorer__tree')
+      .getAnimations({ subtree: true }).some(animation => animation.playState === 'running'));
 
     const { x, y, height } = await spacer.boundingBox();
     const blankPoint = { x: x + 12, y: y + height + 8 };
