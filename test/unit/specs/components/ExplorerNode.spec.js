@@ -71,7 +71,21 @@ describe('ExplorerNode.vue', () => {
     const wrapper = mount(store.getters['explorer/rootNode']);
 
     expect(wrapper.find('.explorer-node__item-editor').exists()).toBe(false);
+    expect(wrapper.find('.explorer-node__item').exists()).toBe(false);
 
+    wrapper.unmount();
+  });
+
+  it('keeps the root drop target without displaying a phantom file row', async () => {
+    const source = await workspaceSvc.createFile({ name: 'Drag source' }, true);
+    store.commit('explorer/setDragSourceId', source.id);
+    const fake = store.getters['explorer/rootNode'].files.find(node => node.item.id === 'fake');
+    const wrapper = mount(fake);
+    expect(wrapper.find('.explorer-node__item').exists()).toBe(false);
+    expect(wrapper.find('[role="treeitem"]').exists()).toBe(false);
+    expect(wrapper.find('.explorer-node__root-drop-zone').attributes('aria-hidden')).toBe('true');
+    await wrapper.trigger('dragenter');
+    expect(store.getters['explorer/dragTargetNodeFolder'].isRoot).toBe(true);
     wrapper.unmount();
   });
 
