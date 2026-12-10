@@ -51,6 +51,7 @@ const webpackConfig = merge(baseWebpackConfig, {
   plugins: [
     new webpack.DefinePlugin({
       NODE_ENV: env.NODE_ENV,
+      GOOGLE_CLIENT_ID: JSON.stringify(process.env.GOOGLE_CLIENT_ID || ''),
     }),
     // extract css into its own file
     new MiniCssExtractPlugin({

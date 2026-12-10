@@ -686,6 +686,51 @@ const localDbSvc = {
       },
     };
   },
+
+  /** Apply background notebook records only if the saved snapshot still matches. */
+  applyDriveWorkspace(workspaceId, expected, desired, toRecords) {
+    return new Promise((resolve, reject) => {
+      const connection = new Connection(workspaceId);
+      const close = () => { if (connection.db) connection.db.close(); };
+      connection.createTx((tx) => {
+        let failure;
+        tx.oncomplete = () => { close(); resolve(); };
+        tx.onabort = () => { close(); reject(failure || tx.error || new Error('Could not save synchronized notes.')); };
+        const table = tx.objectStore(dbStoreName);
+        const request = table.getAll();
+        request.onsuccess = () => {
+          try {
+            if (utils.serializeObject(toRecords(workspaceId, request.result)) !== utils.serializeObject(expected)) {
+              throw new Error('This workspace changed in another tab. Synchronization will retry.');
+            }
+            const nextTx = request.result.reduce((last, item) => Math.max(last, item.tx || 0), 0) + 1;
+            const ids = new Set();
+            Object.entries(desired).forEach(([key, value]) => {
+              const [, type, id] = JSON.parse(key);
+              ids.add(id);
+              const put = (item) => table.put({ ...item, hash: utils.getItemHash(item), tx: nextTx });
+              put({ id, type, name: value.name, parentId: value.parentId });
+              if (type === 'file') put({
+                id: `${id}/content`, type: 'content', text: value.text,
+                properties: value.properties, comments: value.comments, discussions: value.discussions,
+              });
+            });
+            Object.keys(expected).forEach(key => {
+              const [, type, id] = JSON.parse(key);
+              if (ids.has(id)) return;
+              table.put({ id, type, tx: nextTx });
+              if (type === 'file') ['content', 'contentState', 'syncedContent'].forEach(contentType => {
+                table.put({ id: `${id}/${contentType}`, type: contentType, tx: nextTx });
+              });
+            });
+          } catch (error) {
+            failure = error;
+            tx.abort();
+          }
+        };
+      }, (error) => { close(); reject(error); });
+    });
+  },
 };
 
 const loader = type => fileId => localDbSvc.loadItem(`${fileId}/${type}`)

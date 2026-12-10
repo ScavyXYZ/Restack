@@ -10,7 +10,9 @@ Write and organize Markdown files in local browser workspaces. Changes save to t
 
 Import Markdown and HTML, export individual notes as Markdown or styled HTML with its styles and rendering assets included, print from the browser, and download a workspace backup. Mermaid diagrams, mathematical notation, syntax highlighting, and rich Markdown remain supported.
 
-The notebook has no account, cloud sync, publishing, collaboration, or remote-history workflows. Notes stay in the current browser until exported; clearing its site data removes the local copy. Keep a workspace backup somewhere safe.
+Google Drive sync is optional. Connect the same Google account through **Menu → Google Drive** on each device to synchronize workspaces, folders, Markdown, file properties, comments, and Trash automatically. Concurrent note edits produce separate conflict copies. Without connecting, notes stay in this browser. Keep a workspace backup somewhere safe.
+
+Site owners must configure a Google OAuth Client ID before the Connect button is available. See [Google Drive setup and synchronization behavior](docs/google-drive-sync.md).
 
 ## Run the static site
 

@@ -40,7 +40,9 @@ export default {
     true,
   ),
   removeWorkspace: simpleModal(
-    '<p>You are about to remove a workspace locally. Are you sure?</p>',
+    config => config.driveConnected
+      ? '<p>Remove this workspace from this browser and your connected devices when Google Drive sync resumes? Notes edited concurrently on another device will be recovered.</p>'
+      : '<p>You are about to remove a workspace locally. Are you sure?</p>',
     'No',
     'Yes, remove',
     true,

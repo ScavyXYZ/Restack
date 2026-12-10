@@ -30,6 +30,7 @@ module.exports = [
         ...globals.commonjs,
         NODE_ENV: false,
         VERSION: false,
+        GOOGLE_CLIENT_ID: false,
       },
     },
     settings: {

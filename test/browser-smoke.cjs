@@ -190,7 +190,7 @@ async function showMainMenu(page) {
 
 async function openMenu(page, menuName) {
   await showMainMenu(page);
-  const menuEntry = page.locator('.side-bar__panel--menu .menu-entry')
+  const menuEntry = page.locator('.side-bar__panel--menu a.menu-entry')
     .filter({ hasText: menuName });
   await menuEntry.waitFor({ state: 'visible' });
   await menuEntry.click();
@@ -1805,6 +1805,116 @@ async function assertOfflineHtmlRenders(browser, filePath, expectedHeading, expe
   }
 }
 
+async function assertGoogleDriveSync(browser, appUrl) {
+  const remote = new Map();
+  const contexts = [];
+  let unauthorized = false;
+  const createDevice = async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+    contexts.push(context);
+    await context.addInitScript(() => {
+      window.google = { accounts: { oauth2: { initTokenClient: config => ({
+        requestAccessToken: () => config.callback({ access_token: 'fixture-only-token', expires_in: 3600, scope: config.scope }),
+      }) } } };
+    });
+    await context.route('https://www.googleapis.com/**', async route => {
+      const url = new URL(route.request().url());
+      if (unauthorized) { await route.fulfill({ status: 401, json: { error: 'expired' } }); return; }
+      if (url.pathname.endsWith('/about')) {
+        await route.fulfill({ json: { user: { permissionId: 'same-test-account', emailAddress: 'sync@example.test' } } });
+      } else if (route.request().method() === 'POST') {
+        const commit = JSON.parse(route.request().postData().match(/Content-Type: application\/json\r\n\r\n([\s\S]+?)\r\n--/)[1]);
+        remote.set(commit.id, commit);
+        await route.fulfill({ json: { id: commit.id } });
+      } else if (url.searchParams.get('alt') === 'media') {
+        await route.fulfill({ json: remote.get(url.pathname.split('/').pop()) });
+      } else {
+        await route.fulfill({ json: { files: [...remote.keys()].map(id => ({ id, appProperties: { revision: id } })) } });
+      }
+    });
+    const page = await context.newPage();
+    await page.goto(appUrl);
+    await page.locator('.editor__inner').waitFor();
+    await dismissPrompts(page);
+    await openMenu(page, 'Google Drive');
+    return { context, page };
+  };
+  try {
+    const a = await createDevice();
+    if (await a.page.getByText('Google Drive is not configured on this site yet.', { exact: true }).count()) {
+      assert.equal(await a.page.getByRole('button', { name: 'Connect Google Drive', exact: true }).count(), 0);
+      assert.equal(remote.size, 0, 'Unconfigured sites never upload local notes');
+      return;
+    }
+    await a.page.getByRole('button', { name: 'Connect Google Drive', exact: true }).click();
+    await a.page.getByText('All changes synced', { exact: true }).waitFor();
+    await ensureExplorerVisible(a.page);
+    await createExplorerItem(a.page, 'Shared across devices.md');
+    await a.page.locator('.editor__inner').fill('# GOOGLE_DRIVE_CROSS_DEVICE');
+    await a.page.waitForFunction(() => document.querySelector('[data-local-save-status]')?.dataset.localSaveStatus === 'saved');
+    await openMenu(a.page, 'Google Drive');
+    await a.page.getByRole('button', { name: 'Sync now', exact: true }).click();
+    await a.page.getByText('All changes synced', { exact: true }).waitFor();
+    const b = await createDevice();
+    await b.page.getByRole('button', { name: 'Connect Google Drive', exact: true }).click();
+    await b.page.getByText('All changes synced', { exact: true }).waitFor();
+    await ensureExplorerVisible(b.page);
+    await b.page.locator('.explorer-node__item').filter({ hasText: 'Shared across devices.md' }).click();
+    await b.page.waitForFunction(() => document.querySelector('.editor__inner')?.textContent.includes('GOOGLE_DRIVE_CROSS_DEVICE'));
+    await b.context.setOffline(true);
+    await b.page.locator('.editor__inner').fill('# EDITED_OFFLINE_ON_SECOND_DEVICE');
+    await b.page.waitForFunction(() => document.querySelector('[data-local-save-status]')?.dataset.localSaveStatus === 'saved');
+    await b.context.setOffline(false);
+    await openMenu(b.page, 'Google Drive');
+    await b.page.getByRole('button', { name: 'Sync now', exact: true }).waitFor({ state: 'visible' });
+    await b.page.getByText('All changes synced', { exact: true }).waitFor();
+    await a.page.getByRole('button', { name: 'Sync now', exact: true }).click();
+    await a.page.getByText('All changes synced', { exact: true }).waitFor();
+    assert.match(await a.page.locator('.editor__inner').textContent(), /EDITED_OFFLINE_ON_SECOND_DEVICE/);
+    // Workspace creation reloads the app: the session must resume, and another
+    // device must receive the unopened workspace's complete background database.
+    await a.page.getByRole('button', { name: 'Switch workspace', exact: true }).click();
+    await a.page.getByRole('button', { name: 'New workspace', exact: true }).click();
+    await a.page.getByLabel('Workspace name', { exact: true }).fill('Drive workspace');
+    await a.page.getByRole('button', { name: 'Create workspace', exact: true }).click();
+    await a.page.waitForURL(/#workspaceId=(?!main)[a-zA-Z0-9]+$/);
+    await a.page.locator('.editor__inner').waitFor();
+    await ensureExplorerVisible(a.page);
+    await createExplorerItem(a.page, 'Workspace sync marker.md');
+    await a.page.locator('.editor__inner').fill('# A_NOTE_IN_ANOTHER_WORKSPACE');
+    await a.page.waitForFunction(() => document.querySelector('[data-local-save-status]')?.dataset.localSaveStatus === 'saved');
+    await openMenu(a.page, 'Google Drive');
+    await a.page.getByRole('button', { name: 'Sync now', exact: true }).click();
+    await a.page.getByText('All changes synced', { exact: true }).waitFor();
+    await b.page.getByRole('button', { name: 'Sync now', exact: true }).click();
+    await b.page.getByText('All changes synced', { exact: true }).waitFor();
+    await b.page.getByRole('button', { name: 'Switch workspace', exact: true }).click();
+    await b.page.getByRole('button', { name: 'Drive workspace', exact: true }).click();
+    await b.page.waitForURL(/#workspaceId=(?!main)[a-zA-Z0-9]+$/);
+    await b.page.locator('.editor__inner').waitFor();
+    await ensureExplorerVisible(b.page);
+    await b.page.locator('.explorer-node__item').filter({ hasText: 'Workspace sync marker.md' }).click();
+    await b.page.waitForFunction(() => document.querySelector('.editor__inner')?.textContent.includes('A_NOTE_IN_ANOTHER_WORKSPACE'));
+    await a.page.getByRole('button', { name: 'Switch workspace', exact: true }).click();
+    await a.page.getByRole('button', { name: 'Main workspace', exact: true }).click();
+    await a.page.waitForURL(/#workspaceId=main$/);
+    await a.page.locator('.editor__inner').waitFor();
+    await openMenu(a.page, 'Google Drive');
+    await a.page.getByText('All changes synced', { exact: true }).waitFor();
+    unauthorized = true;
+    await a.page.getByRole('button', { name: 'Sync now', exact: true }).click();
+    await a.page.getByRole('button', { name: 'Reconnect Google Drive', exact: true }).waitFor();
+    assert.match(await a.page.locator('.editor__inner').textContent(), /EDITED_OFFLINE_ON_SECOND_DEVICE/);
+    unauthorized = false;
+    await a.page.getByRole('button', { name: 'Reconnect Google Drive', exact: true }).click();
+    await a.page.getByText('All changes synced', { exact: true }).waitFor();
+    await a.page.getByRole('button', { name: 'Disconnect this browser', exact: true }).click();
+    assert.equal(await a.page.getByRole('button', { name: 'Connect Google Drive', exact: true }).count(), 1);
+    assert.match(await a.page.locator('.editor__inner').textContent(), /EDITED_OFFLINE_ON_SECOND_DEVICE/);
+    assert.equal(await a.page.evaluate(() => Object.keys(sessionStorage).some(key => key.startsWith('restack.drive.session.'))), false);
+  } finally { for (const context of contexts) await context.close(); }
+}
+
 async function assertDiagramHtmlExport(browser, appUrl) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   try {
@@ -1957,6 +2067,11 @@ async function main() {
     assert.equal(new URL(manifest.scope, manifestUrl).href, appUrl);
 
     browser = await chromium.launch({ headless: true });
+    if (process.argv.includes('--drive-only')) {
+      await assertGoogleDriveSync(browser, appUrl);
+      console.log('Google Drive UI and sync checks passed.');
+      return;
+    }
     if (process.argv.includes('--html-export-only')) {
       await assertDiagramHtmlExport(browser, appUrl);
       console.log('Standalone diagram HTML export passed offline, at desktop and mobile widths, and in print mode.');
@@ -2704,8 +2819,8 @@ async function main() {
     await assertAppearancePreferences(browser, appUrl);
     await assertSettingsDialogUsability(page);
     const mainMenuEntries = await page.locator('.side-bar__panel--menu .menu-entry').allTextContents();
-    assert.equal(mainMenuEntries.some(text => /synchroni[sz]e|publish|accounts?|history/i.test(text)), false,
-      'Legacy credentials do not expose account, sync, publish, or remote-history controls');
+    assert.equal(mainMenuEntries.some(text => /publish|accounts?|history/i.test(text)), false,
+      'Legacy credentials do not expose the removed provider controls');
     assert.equal(mainMenuEntries.some(text => /signed in|synced with|not synced/i.test(text)), false,
       'The local notebook does not display account or provider status');
 

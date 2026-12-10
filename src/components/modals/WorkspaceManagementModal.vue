@@ -49,6 +49,7 @@ import { mapGetters, mapActions } from 'vuex';
 import ModalInner from './common/ModalInner';
 import workspaceSvc from '../../services/workspaceSvc';
 import store from '../../store';
+import { driveSyncState } from '../../services/googleDriveSyncSvc';
 
 export default {
   components: {
@@ -99,7 +100,7 @@ export default {
         this.info('Please close the workspace before removing it.');
       } else {
         try {
-          await store.dispatch('modal/open', 'removeWorkspace');
+          await store.dispatch('modal/open', { type: 'removeWorkspace', driveConnected: Boolean(driveSyncState.account) });
           workspaceSvc.removeWorkspace(id);
         } catch (e) { /* Cancel */ }
       }

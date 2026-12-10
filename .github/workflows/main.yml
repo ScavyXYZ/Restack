@@ -24,9 +24,18 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run unit -- --maxWorkers=2
-      - run: npm run build
       - name: Install Playwright Chromium and Firefox
         run: npx playwright install --with-deps chromium firefox
+      - name: Build isolated Google Drive test fixture
+        run: npm run build
+        env:
+          GOOGLE_CLIENT_ID: restack-test.apps.googleusercontent.com
+      - name: Check Google Drive sync across two devices
+        run: npm run browser-smoke -- --drive-only
+      - name: Restore production configuration
+        run: npm run build
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
       - name: Run production browser smoke
         run: npm run browser-smoke
       - name: Check Explorer in Chromium and Firefox

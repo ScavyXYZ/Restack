@@ -20,6 +20,7 @@ import ContextMenu from './ContextMenu';
 import SplashScreen from './SplashScreen';
 import tempFileSvc from '../services/tempFileSvc';
 import localDbSvc from '../services/localDbSvc';
+import googleDriveSyncSvc from '../services/googleDriveSyncSvc';
 import workspaceSvc from '../services/workspaceSvc';
 import utils from '../services/utils';
 import store from '../store';
@@ -88,6 +89,7 @@ export default {
       await tempFileSvc.init();
       this.ready = true;
       tempFileSvc.setReady();
+      googleDriveSyncSvc.init();
     } catch (err) {
       if (err && err.message === 'RELOAD') {
         window.location.reload();

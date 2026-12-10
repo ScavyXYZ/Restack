@@ -17,6 +17,7 @@ module.exports = merge(baseWebpackConfig, {
   plugins: [
     new webpack.DefinePlugin({
       NODE_ENV: config.dev.env.NODE_ENV,
+      GOOGLE_CLIENT_ID: JSON.stringify(process.env.GOOGLE_CLIENT_ID || ''),
     }),
     // https://github.com/jantimon/html-webpack-plugin
     new HtmlWebpackPlugin({

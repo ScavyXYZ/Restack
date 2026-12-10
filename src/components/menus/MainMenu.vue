@@ -5,7 +5,7 @@
         <div class="menu-entry__icon">
           <icon-database></icon-database>
         </div>
-        <span><b>{{currentWorkspace.name}}</b> is stored in this browser.</span>
+        <span><b>{{currentWorkspace.name}}</b> is saved locally{{driveConnected ? ' and connected to Google Drive' : ''}}.</span>
       </div>
     </div>
     <menu-entry @click.native="setPanel('workspaces')">
@@ -14,6 +14,11 @@
       <span>Separate notebooks for work, personal notes, and projects.</span>
     </menu-entry>
     <hr>
+    <menu-entry @click.native="setPanel('googleDrive')">
+      <template #icon><icon-upload></icon-upload></template>
+      <div>Google Drive</div>
+      <span>Sync workspaces and notes across devices.</span>
+    </menu-entry>
     <menu-entry @click.native="setPanel('toc')">
       <template #icon><icon-toc></icon-toc></template>
       Table of contents
@@ -56,12 +61,14 @@
 import { mapGetters, mapActions } from 'vuex';
 import MenuEntry from './common/MenuEntry';
 import store from '../../store';
+import googleDriveSyncSvc, { driveSyncState } from '../../services/googleDriveSyncSvc';
 
 export default {
   components: {
     MenuEntry,
   },
   computed: {
+    driveConnected() { return Boolean(driveSyncState.account) && !['disconnected', 'reconnect', 'connecting'].includes(driveSyncState.status); },
     ...mapGetters('workspace', [
       'currentWorkspace',
     ]),
@@ -81,6 +88,7 @@ export default {
     async reset() {
       try {
         await store.dispatch('modal/open', 'reset');
+        googleDriveSyncSvc.disconnect();
         localStorage.setItem('resetStackEdit', '1');
         window.location.reload();
       } catch (e) { /* Cancel */ }

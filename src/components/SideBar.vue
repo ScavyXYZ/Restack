@@ -14,6 +14,7 @@
     <div class="side-bar__inner">
       <main-menu v-if="panel === 'menu'"></main-menu>
       <workspaces-menu v-else-if="panel === 'workspaces'"></workspaces-menu>
+      <google-drive-menu v-else-if="panel === 'googleDrive'"></google-drive-menu>
       <import-export-menu v-else-if="panel === 'importExport'"></import-export-menu>
       <workspace-backup-menu v-else-if="panel === 'workspaceBackups'"></workspace-backup-menu>
       <div v-else-if="panel === 'help'" class="side-bar__panel side-bar__panel--help">
@@ -32,6 +33,7 @@ import { mapActions } from 'vuex';
 import Toc from './Toc';
 import MainMenu from './menus/MainMenu';
 import WorkspacesMenu from './menus/WorkspacesMenu';
+import GoogleDriveMenu from './menus/GoogleDriveMenu';
 import ImportExportMenu from './menus/ImportExportMenu';
 import WorkspaceBackupMenu from './menus/WorkspaceBackupMenu';
 import markdownSample from '../data/markdownSample.md';
@@ -41,6 +43,7 @@ import store from '../store';
 const panelNames = {
   menu: 'Menu',
   workspaces: 'Workspaces',
+  googleDrive: 'Google Drive',
   help: 'Markdown cheat sheet',
   toc: 'Table of contents',
   importExport: 'Import/export',
@@ -52,6 +55,7 @@ export default {
     Toc,
     MainMenu,
     WorkspacesMenu,
+    GoogleDriveMenu,
     ImportExportMenu,
     WorkspaceBackupMenu,
   },

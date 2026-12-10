@@ -26,6 +26,7 @@
         role="status"
         aria-live="polite"
       >{{localSaveLabel}}</span>
+      <button v-if="drive.status !== 'disconnected'" class="button stat-panel__drive" :title="drive.error || 'Google Drive synchronization'" @click="openDrive">{{driveLabel}}</button>
     </div>
   </div>
 </template>
@@ -34,6 +35,8 @@
 import { mapGetters, mapState } from 'vuex';
 import editorSvc from '../services/editorSvc';
 import utils from '../services/utils';
+import store from '../store';
+import { driveSyncState } from '../services/googleDriveSyncSvc';
 
 class Stat {
   constructor(name, regex) {
@@ -46,6 +49,7 @@ class Stat {
 
 export default {
   data: () => ({
+    drive: driveSyncState,
     textSelection: false,
     htmlSelection: false,
     line: 0,
@@ -62,6 +66,9 @@ export default {
     ],
   }),
   computed: {
+    driveLabel() {
+      return { synced: 'Drive synced', syncing: 'Syncing Drive…', offline: 'Drive offline', reconnect: 'Reconnect Drive', error: 'Drive: retrying', connecting: 'Connecting Drive…', connected: 'Drive connected' }[this.drive.status];
+    },
     ...mapGetters('layout', [
       'styles',
     ]),
@@ -84,6 +91,10 @@ export default {
   },
 
   methods: {
+    openDrive() {
+      store.dispatch('data/setSideBarPanel', 'googleDrive');
+      store.dispatch('data/toggleSideBar', true);
+    },
     computeText() {
       setTimeout(() => {
         this.textSelection = false;
@@ -159,4 +170,5 @@ export default {
 .stat-panel__save-status--error {
   color: #ffb3b3;
 }
+.stat-panel__drive { margin-left: 12px; font-size: inherit; padding: 0 4px; vertical-align: baseline; }
 </style>
