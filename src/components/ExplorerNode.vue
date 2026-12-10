@@ -3,7 +3,8 @@
     <div class="explorer-node__item-editor" v-if="isEditing" :style="{paddingLeft: leftPadding}" draggable="true" @click.stop @dragstart.stop.prevent>
       <input type="text" class="text-input" v-focus @blur="submitEdit()" @keydown.stop @keydown.enter="submitEdit()" @keydown.esc.stop="submitEdit(true)" v-model="editingNodeName">
     </div>
-    <div class="explorer-node__item" v-else :style="{paddingLeft: leftPadding}" :id="node.isRoot || node.item.id === 'fake' ? undefined : 'explorer-row-' + node.item.id" :role="node.isRoot || node.item.id === 'fake' ? undefined : 'treeitem'" :aria-selected="node.isRoot ? undefined : isSelected" :aria-expanded="node.isFolder && !node.isRoot ? Boolean(isOpen) : undefined" :aria-level="node.isRoot ? undefined : depth" @mousedown="onItemMouseDown" @click="onItemClick" draggable="true" @dragstart.stop="setDragSourceId" @dragend.stop="setDragTarget()">
+    <div class="explorer-node__root-drop-zone" v-else-if="node.item.id === 'fake'" aria-hidden="true"></div>
+    <div class="explorer-node__item" v-else-if="!node.isRoot" :style="{paddingLeft: leftPadding}" :id="'explorer-row-' + node.item.id" role="treeitem" :aria-selected="isSelected" :aria-expanded="node.isFolder ? Boolean(isOpen) : undefined" :aria-level="depth" @mousedown="onItemMouseDown" @click="onItemClick" draggable="true" @dragstart.stop="setDragSourceId" @dragend.stop="setDragTarget()">
       {{node.item.name}}
     </div>
     <transition :css="false" @enter="expandFolder" @leave="collapseFolder" @enter-cancelled="cancelFolderAnimation" @leave-cancelled="cancelFolderAnimation">
@@ -320,6 +321,10 @@ $item-font-size: 14px;
 }
 
 $new-child-height: 25px;
+
+.explorer-node__root-drop-zone {
+  min-height: 32px;
+}
 
 .explorer-node__item-editor,
 .explorer-node__new-child {

@@ -4,6 +4,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium, firefox } = require('playwright');
+const { JSDOM, VirtualConsole } = require('jsdom');
 
 const distDirectory = path.resolve(__dirname, '../dist');
 const appPath = '/docs/app';
@@ -1127,7 +1128,12 @@ async function assertExplorerRootSelection(browser, appUrl) {
 
     const tree = page.locator('.explorer__tree');
     const root = tree.locator(':scope > .explorer-node > .explorer-node__children');
-    const spacer = root.locator(':scope > .explorer-node:last-child > .explorer-node__item');
+    const spacer = root.locator(':scope > .explorer-node:last-child > .explorer-node__root-drop-zone');
+    assert.ok((await tree.locator('.explorer-node__item').allTextContents()).every(name => name.trim()),
+      'Explorer only displays named rows, without root or fake file placeholders');
+    await spacer.hover();
+    assert.equal(await spacer.evaluate(element => getComputedStyle(element).backgroundColor), 'rgba(0, 0, 0, 0)',
+      'The root drop zone stays invisible when hovered');
     const selected = tree.locator('.explorer-node--selected > .explorer-node__item');
     const row = (parent, name) => parent.locator(':scope > .explorer-node > .explorer-node__item')
       .filter({ hasText: name });
@@ -1915,6 +1921,51 @@ async function assertGoogleDriveSync(browser, appUrl) {
   } finally { for (const context of contexts) await context.close(); }
 }
 
+async function assertWelcomeHtmlExport(browser, appUrl) {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    await page.goto(appUrl);
+    await page.locator('.editor__inner').waitFor();
+    await dismissPrompts(page);
+    const markdown = await fs.readFile(path.join(__dirname, '../src/data/welcomeFile.md'), 'utf8');
+    await openMenu(page, 'Import/export');
+    await page.locator('#import-markdown-file-input').setInputFiles({
+      name: 'Welcome file.md', mimeType: 'text/markdown', buffer: Buffer.from(markdown),
+    });
+    await page.waitForFunction(() => document.querySelectorAll('.preview svg[id^="mermaid-svg-"]').length === 2);
+    const expected = await page.locator('.preview').evaluate(root => ({
+      headings: [...root.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(node => node.textContent),
+      paragraphs: [...root.querySelectorAll('p')].filter(node => !node.closest('svg')).map(node => node.textContent),
+      cells: [...root.querySelectorAll('td,th')].map(node => node.textContent),
+    }));
+    for (const tableOfContents of [false, true]) {
+      const result = await exportHtml(page, { tableOfContents });
+      // Inspect the actual downloaded bytes without navigating a browser to a
+      // local file. The regression is missing text/locked page scrolling.
+      const parsed = new JSDOM(result.text, { virtualConsole: new VirtualConsole() });
+      try {
+        const document = parsed.window.document;
+        const root = document.querySelector('.stackedit__html');
+        assert.deepEqual([...root.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(node => node.textContent), expected.headings,
+          'Downloaded Welcome file keeps every heading, through the final UML section');
+        assert.deepEqual([...root.querySelectorAll('p')].filter(node => !node.closest('svg')).map(node => node.textContent), expected.paragraphs,
+          'Downloaded Welcome file keeps every paragraph');
+        assert.deepEqual([...root.querySelectorAll('td,th')].map(node => node.textContent), expected.cells,
+          'Downloaded Welcome file keeps every table cell');
+        assert.equal(root.querySelectorAll('.katex').length, 2, 'Both Welcome formulas are rendered');
+        assert.equal(root.querySelectorAll('svg[id^="mermaid-svg-"]').length, 2, 'Both final Welcome diagrams are exported');
+        assert.match(root.lastElementChild.textContent, /Rhombus/);
+        assert.equal(parsed.window.getComputedStyle(document.body).position, 'static');
+        assert.equal(parsed.window.getComputedStyle(document.body).overflow, 'visible', 'Editor styles cannot lock scrolling in the downloaded HTML');
+        assert.equal(parsed.window.getComputedStyle(document.querySelector('.stackedit__right')).position, 'relative');
+        assert.equal(Boolean(document.querySelector('.stackedit__toc')), tableOfContents);
+        if (!tableOfContents && process.env.RESTACK_WELCOME_EXPORT) await fs.copyFile(result.path, process.env.RESTACK_WELCOME_EXPORT);
+      } finally { parsed.window.close(); }
+    }
+  } finally { await context.close(); }
+}
+
 async function assertDiagramHtmlExport(browser, appUrl) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   try {
@@ -2072,6 +2123,11 @@ async function main() {
       console.log('Google Drive UI and sync checks passed.');
       return;
     }
+    if (process.argv.includes('--welcome-export-only')) {
+      await assertWelcomeHtmlExport(browser, appUrl);
+      console.log('Complete Welcome HTML download passed: all headings, paragraphs, table cells, formulas and diagrams; scrolling is unlocked, with and without TOC.');
+      return;
+    }
     if (process.argv.includes('--html-export-only')) {
       await assertDiagramHtmlExport(browser, appUrl);
       console.log('Standalone diagram HTML export passed offline, at desktop and mobile widths, and in print mode.');
@@ -2099,6 +2155,7 @@ async function main() {
     await assertWorkspaceCreation(browser, appUrl);
     await assertPanelMotion(browser, appUrl);
     await assertFileSelectionAndTrash(browser, appUrl);
+    await assertWelcomeHtmlExport(browser, appUrl);
     await assertDiagramHtmlExport(browser, appUrl);
     const landingPage = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await landingPage.goto(`http://127.0.0.1:${port}/`);
