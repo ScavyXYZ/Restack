@@ -9,3 +9,16 @@ document.querySelectorAll('[data-view]').forEach((button) => {
     });
   });
 });
+
+const header = document.querySelector('.site-header');
+const notebookAction = document.querySelector('.header-open');
+
+if (header && notebookAction) {
+  const headerObserver = new IntersectionObserver(([entry]) => {
+    notebookAction.classList.toggle(
+      'header-open--expanded',
+      !entry.isIntersecting && entry.boundingClientRect.bottom <= 0,
+    );
+  });
+  headerObserver.observe(header);
+}
