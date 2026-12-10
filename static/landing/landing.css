@@ -88,9 +88,9 @@ h2 { font-size: clamp(28px, 3.2vw, 38px); letter-spacing: -.04em; font-weight: 4
 .feature h3 { font-size: 17px; font-weight: 500; letter-spacing: -.015em; margin: 0 0 12px; }
 .feature p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.8; }
 .ownership { display: grid; grid-template-columns: 1fr 2fr; gap: 45px; border-top: 1px solid var(--line); padding-top: 50px; padding-bottom: 70px; }
-.eyebrow { margin: 6px 0 0; font-size: 13px; font-weight: 400; color: var(--muted); }
+.ownership__icon { display: block; margin-top: 2px; opacity: .9; }
 .ownership h2 { font-size: 26px; }
-.ownership p:not(.eyebrow) { color: var(--muted); max-width: 550px; margin-top: 18px; font-size: 16px; }
+.ownership p { color: var(--muted); max-width: 550px; margin-top: 18px; font-size: 16px; }
 .ownership .ownership__note { font-size: 12px; line-height: 1.7; }
 .text-link { display: inline-block; font-size: 13px; margin-top: 8px; border-bottom: 1px solid #a4b19f6b; padding-bottom: 2px; }
 .text-link:hover { color: var(--accent); }
