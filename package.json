@@ -104,7 +104,14 @@
     "katex": "^0.19.0",
     "sqlite3": "^6.0.1",
     "workbox-build": {
-      "glob": "^13.0.6"
+      "glob": "^15.0.3"
+    },
+    "@node-static/node-static": {
+      "minimatch": "^11.0.12"
+    },
+    "js-beautify": {
+      "editorconfig": "^4.0.3",
+      "glob": "^15.0.3"
     }
   },
   "engines": {

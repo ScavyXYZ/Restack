@@ -1716,10 +1716,21 @@ async function main() {
         await window.__runAutosave();
       });
       const originalSavedText = await savePage.locator('.editor__inner').textContent();
+      const originalContentStateHash = await savePage.evaluate(() => (
+        document.querySelector('#app').__vue_app__._context.provides.store
+          .getters['contentState/current'].hash
+      ));
       await savePage.locator('.editor__inner').fill('# UNSAVED_PUBLIC_EDIT_MARKER');
       await savePage.waitForFunction(() => (
         document.querySelector('[data-local-save-status]')?.dataset.localSaveStatus === 'saving'
       ));
+      // Let the debounced cursor update finish before forcing a save failure;
+      // otherwise it can immediately replace the error status with "saving".
+      await savePage.waitForFunction((previousHash) => {
+        const store = document.querySelector('#app').__vue_app__._context.provides.store;
+        return store.getters['content/current'].text.includes('UNSAVED_PUBLIC_EDIT_MARKER')
+          && store.getters['contentState/current'].hash !== previousHash;
+      }, originalContentStateHash);
       const readSavedText = () => savePage.evaluate(async () => {
         const db = await new Promise((resolve, reject) => {
           const request = indexedDB.open('stackedit-db');
