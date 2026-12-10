@@ -3,6 +3,7 @@ import store from '../store';
 import welcomeFile from '../data/welcomeFile.md';
 import workspaceSvc from './workspaceSvc';
 import constants from '../data/constants';
+import welcomeFileUpgrade, { canUpgradeWelcome } from '../libs/welcomeFileUpgrade';
 
 const deleteMarkerMaxAge = 1000;
 const dbVersion = 1;
@@ -578,7 +579,15 @@ const localDbSvc = {
             if (!store.state.file.itemsById[currentFile.id]) return;
             // Load content from DB
             try {
-              await localDbSvc.loadItem(`${currentFile.id}/content`);
+              const content = await localDbSvc.loadItem(`${currentFile.id}/content`);
+              const previousText = content.text;
+              const updatedWelcome = await welcomeFileUpgrade(currentFile, content);
+              const latestFile = store.state.file.itemsById[currentFile.id];
+              const latestContent = store.state.content.itemsById[content.id];
+              if (updatedWelcome && latestContent?.text === previousText
+                && canUpgradeWelcome(latestFile, latestContent)) {
+                store.commit('content/patchItem', { id: content.id, text: utils.sanitizeText(updatedWelcome) });
+              }
             } catch (err) {
               if (!store.state.file.itemsById[currentFile.id]) return;
               // Failure (content is not available), go back to previous file

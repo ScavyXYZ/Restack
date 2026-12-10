@@ -30,9 +30,9 @@ describe('standalone HTML scrolling', () => {
       expect(getComputedStyle(output.querySelector('.stackedit__right')).position).toBe('relative');
       const headings = [...output.querySelectorAll('.stackedit__html h1, .stackedit__html h2')].map(node => node.textContent);
       expect(headings[0]).toBe('Welcome to Restack!');
-      expect(headings.at(-1)).toBe('UML diagrams');
+      expect(headings.at(-1)).toBe('Почніть із власної нотатки');
       expect(headings).toHaveLength((welcomeFile.match(/^#{1,2} /gm) || []).length);
-      expect(output.querySelector('.stackedit__html').textContent).toContain('C --> D');
+      expect(output.querySelector('.stackedit__html').textContent).toContain('Репозиторій Restack');
       expect(Boolean(output.querySelector('.stackedit__toc'))).toBe(includeToc);
     } finally {
       exported?.window.close();
