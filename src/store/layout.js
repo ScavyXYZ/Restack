@@ -110,7 +110,7 @@ function computeStyles(state, getters, layoutSettings = getters['data/layoutSett
 
   styles.titleMaxWidth = styles.innerWidth -
     navigationBarLeftButtonWidth -
-    navigationBarRightButtonWidth;
+    navigationBarRightButtonWidth - (state.light ? 0 : 38);
   if (styles.showEditor) {
     styles.titleMaxWidth -= navigationBarEditButtonsWidth + navigationBarTitleMargin;
   }

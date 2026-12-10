@@ -320,7 +320,7 @@ async function assertAppearancePreferences(browser, appUrl) {
     const originalSettings = await page.evaluate(() => (
       document.querySelector('#app').__vue_app__._context.provides.store.getters['data/settings']
     ));
-    await openMenu(page, 'Settings');
+    await page.getByRole('button', { name: 'Appearance', exact: true }).click();
     let dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
     await dialog.waitFor({ state: 'visible' });
     assert.equal(await dialog.getByRole('tab', { name: 'Appearance', exact: true })
@@ -2128,6 +2128,11 @@ async function main() {
     if (process.argv.includes('--drive-only')) {
       await assertGoogleDriveSync(browser, appUrl);
       console.log('Google Drive UI and sync checks passed.');
+      return;
+    }
+    if (process.argv.includes('--appearance-only')) {
+      await assertAppearancePreferences(browser, appUrl);
+      console.log('Toolbar appearance controls passed: all palettes and themes, save, reload, cancel, and mobile layout.');
       return;
     }
     if (process.argv.includes('--panel-only')) {

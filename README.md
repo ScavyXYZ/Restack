@@ -2,13 +2,15 @@
 
 A static, browser-based Markdown notebook based on [StackEdit](https://github.com/benweet/stackedit).
 
-https://scavyxyz.github.io/stackedit-serverless/
+https://scavyxyz.github.io/Restack/
 
 ## What it does
 
 Write and organize Markdown files in local browser workspaces. Changes save to this browser automatically, and the installed or cached application can be used offline. Workspace search finds names and Markdown content across nested folders and unopened notes.
 
 Import Markdown and HTML, export individual notes as Markdown or styled HTML with its styles and rendering assets included, print from the browser, and download a workspace backup. Mermaid diagrams, mathematical notation, syntax highlighting, and rich Markdown remain supported.
+
+Use **Appearance** (the gear button beside the main menu) to choose Light or Dark mode and a color palette. The same controls are available in **Menu → Settings → Appearance**. Choose **OK** to save; Cancel restores your previous appearance.
 
 Google Drive sync is optional. Connect the same Google account through **Menu → Google Drive** on each device to synchronize workspaces, folders, Markdown, file properties, comments, and Trash automatically. Concurrent note edits produce separate conflict copies. Without connecting, notes stay in this browser. Keep a workspace backup somewhere safe.
 

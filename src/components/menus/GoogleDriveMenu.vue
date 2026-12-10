@@ -5,7 +5,7 @@
     <p>Connect the same Google account on each device. All your local workspaces, folders, notes, and Trash sync automatically while Restack is open.</p>
     <template v-if="!sync.configured">
       <p class="drive-menu__notice" role="status">Google Drive is not configured on this site yet.</p>
-      <a href="https://github.com/ScavyXYZ/stackedit-serverless/blob/design/liquid-glass/docs/google-drive-sync.md" target="_blank" rel="noopener noreferrer">Setup instructions for the site owner</a>
+      <a href="https://github.com/ScavyXYZ/Restack/blob/design/liquid-glass/docs/google-drive-sync.md" target="_blank" rel="noopener noreferrer">Setup instructions for the site owner</a>
     </template>
     <template v-else>
       <p v-if="sync.account" class="drive-menu__account">{{sync.account}}</p>

@@ -4,13 +4,13 @@
       <div class="logo-background"></div>
       Restack
       <br>
-      <a class="about-link" target="_blank" rel="noopener noreferrer" href="https://scavyxyz.github.io/stackedit-serverless/"><icon-open-in-new />Project site</a> — <a class="about-link" target="_blank" rel="noopener noreferrer" href="https://github.com/ScavyXYZ/stackedit-serverless"><icon-github />Source code</a>
+      <a class="about-link" target="_blank" rel="noopener noreferrer" href="https://scavyxyz.github.io/Restack/"><icon-open-in-new />Project site</a> — <a class="about-link" target="_blank" rel="noopener noreferrer" href="https://github.com/ScavyXYZ/Restack"><icon-github />Source code</a>
       <hr>
       <small>Based on StackEdit.<br>© 2013-2019 Dock5 Software Ltd.<br>v{{version}}</small>
       <h3>FAQ</h3>
       <div class="faq" v-html="faq"></div>
       <div class="modal__info">
-        Read about <a target="_blank" rel="noopener noreferrer" href="https://github.com/ScavyXYZ/stackedit-serverless#what-it-does">data storage</a>.
+        Read about <a target="_blank" rel="noopener noreferrer" href="https://github.com/ScavyXYZ/Restack#what-it-does">data storage</a>.
       </div>
       Licensed under an
       <a target="_blank" rel="noopener noreferrer" href="https://www.apache.org/licenses/LICENSE-2.0">Apache License</a>

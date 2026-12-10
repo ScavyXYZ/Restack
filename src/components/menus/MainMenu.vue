@@ -39,7 +39,7 @@
     <menu-entry @click.native="settings">
       <template #icon><icon-settings></icon-settings></template>
       <div>Settings</div>
-      <span>Adjust the writing experience and shortcuts.</span>
+      <span>Theme, color palette, and keyboard shortcuts.</span>
     </menu-entry>
     <hr>
     <menu-entry @click.native="setPanel('workspaceBackups')">
