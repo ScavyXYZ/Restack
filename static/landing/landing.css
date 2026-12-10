@@ -34,7 +34,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 23px; border-radius: 7px; border: 1px solid var(--line); font-size: 14px; font-weight: 550; white-space: nowrap; }
 .button--primary { color: #243127; border-color: transparent; background: #bfd0b5; }
 .button--primary:hover { background: #d0dfc7; }
-.glass-nav .header-open { position: fixed; top: 30px; right: max(40px, calc((100vw - 1080px) / 2)); z-index: 10; color: #243127; box-shadow: 0 4px 20px #00000020; }
+.glass-nav .header-open { position: fixed; top: 30px; right: max(40px, calc((100vw - 1080px) / 2)); z-index: 10; width: 166px; height: 46px; color: #243127; box-shadow: 0 4px 20px #00000020; transition: width 320ms cubic-bezier(.22, 1, .36, 1), height 320ms cubic-bezier(.22, 1, .36, 1), top 320ms cubic-bezier(.22, 1, .36, 1), right 320ms cubic-bezier(.22, 1, .36, 1), border-radius 320ms cubic-bezier(.22, 1, .36, 1); }
 .glass-nav .header-open:hover { color: #243127; }
 .hero { max-width: 1160px; margin: auto; padding: 85px 40px 0; }
 .hero__copy { max-width: 680px; }
@@ -106,7 +106,7 @@ h2 { font-size: clamp(28px, 3.2vw, 38px); letter-spacing: -.04em; font-weight: 4
 @media (max-width: 650px) {
   .site-header { padding: 16px 24px; gap: 16px; }
   .glass-nav { padding-right: 0; }
-  .glass-nav .header-open { top: 16px; right: 24px; padding: 0 14px; }
+  .glass-nav .header-open { top: 16px; right: 24px; width: 150px; padding: 0 14px; }
   .wordmark { font-size: 17px; }
   .glass-nav a:not(.header-open) { display: none; }
   .hero { padding: 54px 24px 0; }
@@ -134,5 +134,7 @@ h2 { font-size: clamp(28px, 3.2vw, 38px); letter-spacing: -.04em; font-weight: 4
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-.glass-nav .header-open.header-open--expanded { top: 0; right: 0; width: 100%; min-height: 52px; border-radius: 0; }
+.glass-nav .header-open.header-open--expanded { top: 0; right: 0; width: 100%; height: 52px; border-radius: 0; }
 .header-open--expanded:focus-visible { outline-offset: -4px; }
+
+@media (prefers-reduced-motion: reduce) { .glass-nav .header-open { transition: none; } }
