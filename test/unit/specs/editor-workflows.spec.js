@@ -34,8 +34,7 @@ describe('editor workflows', () => {
     );
 
     await nextTick();
-    await new Promise(resolve => setTimeout(resolve, 40));
-    expect(preview.find('.preview__inner-2 strong').text()).toBe('Before');
+    await vi.waitFor(() => expect(preview.find('.preview__inner-2 strong').text()).toBe('Before'));
     expect(preview.find('.preview__inner-2 iframe').exists()).toBe(false);
 
     const editorElement = editor.find('.editor__inner').element;
@@ -44,10 +43,10 @@ describe('editor workflows', () => {
       bubbles: true,
       inputType: 'insertText',
     }));
-    await new Promise(resolve => setTimeout(resolve, 80));
-
-    expect(store.getters['content/current'].text).toBe('**After**\n');
-    expect(preview.find('.preview__inner-2 strong').text()).toBe('After');
+    await vi.waitFor(() => {
+      expect(store.getters['content/current'].text).toBe('**After**\n');
+      expect(preview.find('.preview__inner-2 strong').text()).toBe('After');
+    });
     editor.unmount();
     preview.unmount();
   });

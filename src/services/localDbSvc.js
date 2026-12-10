@@ -106,6 +106,23 @@ const localDbSvc = {
   pendingSave: false,
   isApplyingRemoteChanges: false,
 
+  /** Initialize an empty notebook before exposing it in the workspace list. */
+  createWorkspaceDatabase(workspaceId) {
+    return new Promise((resolve, reject) => {
+      const connection = new Connection(workspaceId);
+      const fail = (error) => {
+        if (connection.db) connection.db.close();
+        reject(error);
+      };
+      connection.createTx((transaction) => {
+        transaction.oncomplete = () => {
+          connection.db.close();
+          resolve();
+        };
+      }, fail);
+    });
+  },
+
   /** Check for an existing workspace without creating a new IndexedDB database. */
   hasWorkspaceDatabase(workspaceId) {
     return new Promise((resolve, reject) => {

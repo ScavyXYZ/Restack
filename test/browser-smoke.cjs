@@ -958,6 +958,57 @@ async function renameCurrentFile(page, name) {
   ), name, { timeout: 10_000 });
 }
 
+async function assertWorkspaceCreation(browser, appUrl) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(appUrl);
+    await page.locator('.editor__inner').waitFor();
+    await dismissPrompts(page);
+    await ensureExplorerVisible(page);
+    await createExplorerItem(page, 'Personal marker.md');
+    await page.locator('.editor__inner').fill('ONLY_PERSONAL_NOTE');
+    await page.getByRole('button', { name: 'Switch or create workspace', exact: true }).click();
+    await page.getByLabel('New workspace', { exact: true }).fill('Research');
+    await page.getByRole('button', { name: 'Create & open workspace', exact: true }).click();
+    await page.waitForURL(/#workspaceId=(?!main)[a-zA-Z0-9]+$/);
+    await page.locator('.editor__inner').waitFor();
+    await ensureExplorerVisible(page);
+    await page.waitForFunction(() => document.querySelector('.explorer__workspace-switch')?.textContent.includes('Research'));
+    assert.equal(await page.locator('.explorer-node__item').filter({ hasText: 'Personal marker.md' }).count(), 0,
+      'A newly created workspace has its own files');
+    const researchUrl = page.url();
+    await page.reload();
+    await page.locator('.editor__inner').waitFor();
+    assert.equal(page.url(), researchUrl, 'The created workspace can be reopened after a reload');
+    await ensureExplorerVisible(page);
+    await createExplorerItem(page, 'Research marker.md');
+    await page.locator('.editor__inner').fill('ONLY_RESEARCH_NOTE');
+    await page.getByRole('button', { name: 'Switch or create workspace', exact: true }).click();
+    await page.getByLabel('New workspace', { exact: true }).fill(' research ');
+    await page.getByRole('button', { name: 'Create & open workspace', exact: true }).click();
+    await page.getByRole('alert').filter({ hasText: 'already exists' }).waitFor();
+    assert.equal(page.url(), researchUrl, 'Duplicate names keep the current notebook open');
+    await page.getByRole('button', { name: 'Main workspace', exact: true }).click();
+    await page.waitForURL(/#workspaceId=main$/);
+    await page.locator('.editor__inner').waitFor();
+    await ensureExplorerVisible(page);
+    await page.locator('.explorer-node__item').filter({ hasText: 'Personal marker.md' }).click();
+    await page.waitForFunction(() => document.querySelector('.editor__inner')?.textContent.includes('ONLY_PERSONAL_NOTE'));
+    assert.equal(await page.locator('.explorer-node__item').filter({ hasText: 'Research marker.md' }).count(), 0,
+      'Switching back restores the original files without mixing workspaces');
+    await page.getByRole('button', { name: 'Switch or create workspace', exact: true }).click();
+    await page.getByRole('button', { name: 'Research', exact: true }).click();
+    await page.waitForURL(researchUrl);
+    await page.locator('.editor__inner').waitFor();
+    await ensureExplorerVisible(page);
+    await page.locator('.explorer-node__item').filter({ hasText: 'Research marker.md' }).click();
+    await page.waitForFunction(() => document.querySelector('.editor__inner')?.textContent.includes('ONLY_RESEARCH_NOTE'));
+  } finally {
+    await context.close();
+  }
+}
+
 async function assertExplorerRootSelection(browser, appUrl) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   try {
@@ -1727,6 +1778,7 @@ async function main() {
       console.log('Explorer browser smoke passed in Chromium and Firefox.');
       return;
     }
+    await assertWorkspaceCreation(browser, appUrl);
     const landingPage = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await landingPage.goto(`http://127.0.0.1:${port}/`);
     await landingPage.getByRole('link', { name: 'Notebook', exact: true }).click();

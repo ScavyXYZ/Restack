@@ -11,7 +11,7 @@
     <menu-entry @click.native="setPanel('workspaces')">
       <template #icon><icon-database></icon-database></template>
       <div>Workspaces</div>
-      <span>Switch between local workspaces.</span>
+      <span>Separate notebooks for work, personal notes, and projects.</span>
     </menu-entry>
     <hr>
     <menu-entry @click.native="setPanel('toc')">
