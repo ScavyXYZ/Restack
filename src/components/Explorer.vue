@@ -1,9 +1,6 @@
 <template>
   <div class="explorer flex flex--column">
-    <button v-if="!light" class="explorer__workspace-switch" type="button" aria-label="Switch or create workspace" @click="openWorkspaces">
-      <span>{{currentWorkspace.name}}</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
-    </button>
+    <workspace-switcher v-if="!light"></workspace-switcher>
     <div class="side-title flex flex--row flex--space-between">
       <div class="flex flex--row">
         <button class="side-title__button side-title__button--new-file button" @click="newItem()" v-title="'New file'">
@@ -37,6 +34,7 @@
 <script>
 import { mapState, mapGetters, mapActions } from 'vuex';
 import ExplorerNode from './ExplorerNode';
+import WorkspaceSwitcher from './WorkspaceSwitcher';
 import explorerSvc from '../services/explorerSvc';
 import backupSvc from '../services/backupSvc';
 import store from '../store';
@@ -44,9 +42,9 @@ import store from '../store';
 export default {
   components: {
     ExplorerNode,
+    WorkspaceSwitcher,
   },
   computed: {
-    ...mapGetters('workspace', ['currentWorkspace']),
     ...mapState([
       'light',
     ]),
@@ -59,10 +57,6 @@ export default {
     ]),
   },
   methods: {
-    openWorkspaces() {
-      store.dispatch('data/toggleSideBar', true);
-      store.dispatch('data/setSideBarPanel', 'workspaces');
-    },
     ...mapActions('data', [
       'toggleExplorer',
     ]),
@@ -94,27 +88,6 @@ export default {
 </script>
 
 <style lang="scss">
-.explorer__workspace-switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex: none;
-  min-height: 44px;
-  margin: 12px 12px 8px;
-  padding: 8px 12px;
-  border: 1px solid var(--glass-line);
-  border-radius: 6px;
-  color: var(--glass-text);
-  background: var(--glass-hover);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-
-  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-  svg { width: 16px; height: 16px; flex: none; }
-}
-
 .explorer,
 .explorer__tree {
   height: 100%;

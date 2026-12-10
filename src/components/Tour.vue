@@ -31,7 +31,7 @@
       <div class="tour-step__inner" v-else-if="step === 'menu'">
         <h2>Your offline notebook</h2>
         <p>Write, organize, search, export, and back up Markdown notes in this browser.</p>
-        <p>Click <icon-database></icon-database> to explore the menu.</p>
+        <p>Click <icon-menu></icon-menu> to explore the menu.</p>
         <div class="tour-step__button-bar">
           <button class="button" @click="finish">Skip</button>
           <button class="button button--resolve" @click="next">Next</button>

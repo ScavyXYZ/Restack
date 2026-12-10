@@ -11,4 +11,4 @@ The notebook does not send your notes to a Restack backend or an account provide
 
 **What is a workspace?**
 
-A workspace is a separate notebook with its own files and folders. Keep one for personal notes, another for work, or one per project. Choose the workspace name above the file list to create or switch workspaces. All workspaces stay in this browser; no account is needed. Use folders when you only need to organize notes inside the same notebook.
+A workspace is a separate notebook with its own files and folders. Keep one for personal notes, another for work, or one per project. Use the switch button next to the workspace name above the file list to create or switch workspaces. All workspaces stay in this browser; no account is needed. Use folders when you only need to organize notes inside the same notebook.

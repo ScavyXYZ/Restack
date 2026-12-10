@@ -2,16 +2,21 @@ import localWorkspaceSvc from '../../../src/services/localWorkspaceSvc';
 import localDbSvc from '../../../src/services/localDbSvc';
 import store from '../../../src/store';
 import utils from '../../../src/services/utils';
-import Explorer from '../../../src/components/Explorer.vue';
+import { mount } from '@vue/test-utils';
+import WorkspaceSwitcher from '../../../src/components/WorkspaceSwitcher.vue';
 
-it('opens the workspace panel from the file list without resetting it to the main menu', () => {
+it('opens a local workspace picker without opening settings or the side panel', async () => {
   const previousLayout = store.getters['data/layoutSettings'];
+  const wrapper = mount(WorkspaceSwitcher, { global: { plugins: [store] }, attachTo: document.body });
   try {
-    Explorer.methods.openWorkspaces();
-    expect(store.getters['data/layoutSettings'].showSideBar).toBe(true);
-    expect(store.getters['data/layoutSettings'].sideBarPanel).toBe('workspaces');
+    expect(wrapper.get('h2').text()).toBe(store.getters['workspace/currentWorkspace'].name);
+    await wrapper.get('button[aria-label="Switch workspace"]').trigger('click');
+    expect(wrapper.get('[role="dialog"]').exists()).toBe(true);
+    expect(store.getters['data/layoutSettings']).toEqual(previousLayout);
+    await wrapper.get('[role="dialog"]').trigger('keydown', { key: 'Escape' });
+    await vi.waitFor(() => expect(wrapper.find('[role="dialog"]').exists()).toBe(false));
   } finally {
-    store.dispatch('data/patchLayoutSettings', previousLayout);
+    wrapper.unmount();
   }
 });
 

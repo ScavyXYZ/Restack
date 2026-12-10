@@ -172,8 +172,8 @@ async function clickIfVisible(page, buttonName) {
 }
 
 async function dismissPrompts(page) {
-  await clickIfVisible(page, 'SKIP');
-  await clickIfVisible(page, 'NO');
+  await clickIfVisible(page, /^skip$/i);
+  await clickIfVisible(page, /^no$/i);
 }
 
 async function showMainMenu(page) {
@@ -216,6 +216,8 @@ async function assertMenuIconGeometry(page, panelName) {
           window.innerWidth === width && window.innerHeight === height
         ), viewport);
         await menuPanel.waitFor({ state: 'visible' });
+        await page.waitForFunction(() => ![...document.querySelectorAll('.layout__panel--side-bar, .layout__panel--explorer')]
+          .some(panel => panel.getAnimations().some(animation => animation.playState === 'running')));
         const geometry = await menuPanel.evaluate((panel) => {
           const panelRect = panel.getBoundingClientRect();
           const entries = [...panel.querySelectorAll('.menu-entry')].map((entry) => {
@@ -958,6 +960,38 @@ async function renameCurrentFile(page, name) {
   ), name, { timeout: 10_000 });
 }
 
+async function assertPanelMotion(browser, appUrl) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(appUrl);
+    await page.locator('.editor__inner').waitFor();
+    await dismissPrompts(page);
+    const explorer = page.locator('.layout__panel--explorer');
+    if (await explorer.isVisible()) {
+      await page.getByRole('button', { name: 'Close explorer', exact: true }).click();
+      await explorer.waitFor({ state: 'hidden' });
+    }
+    const waitForMotion = selector => page.waitForFunction((value) => {
+      const panel = document.querySelector(value);
+      return panel && panel.getAnimations().some(animation => animation.playState === 'running'
+        && animation.effect.getKeyframes().some(frame => frame.transform && frame.transform !== 'none'));
+    }, selector, { timeout: 2_000 });
+    await page.getByRole('button', { name: 'Toggle explorer', exact: true }).click();
+    await waitForMotion('.layout__panel--explorer');
+    await page.getByRole('button', { name: 'Close explorer', exact: true }).click();
+    await waitForMotion('.layout__panel--explorer');
+    await explorer.waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'Toggle side bar', exact: true }).click();
+    await waitForMotion('.layout__panel--side-bar');
+    await page.getByRole('button', { name: 'Close side bar', exact: true }).click();
+    await waitForMotion('.layout__panel--side-bar');
+    await page.locator('.layout__panel--side-bar').waitFor({ state: 'hidden' });
+  } finally {
+    await context.close();
+  }
+}
+
 async function assertWorkspaceCreation(browser, appUrl) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   try {
@@ -968,13 +1002,14 @@ async function assertWorkspaceCreation(browser, appUrl) {
     await ensureExplorerVisible(page);
     await createExplorerItem(page, 'Personal marker.md');
     await page.locator('.editor__inner').fill('ONLY_PERSONAL_NOTE');
-    await page.getByRole('button', { name: 'Switch or create workspace', exact: true }).click();
-    await page.getByLabel('New workspace', { exact: true }).fill('Research');
-    await page.getByRole('button', { name: 'Create & open workspace', exact: true }).click();
+    await page.getByRole('button', { name: 'Switch workspace', exact: true }).click();
+    await page.getByRole('button', { name: 'New workspace', exact: true }).click();
+    await page.getByLabel('Workspace name', { exact: true }).fill('Research');
+    await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
     await page.waitForURL(/#workspaceId=(?!main)[a-zA-Z0-9]+$/);
     await page.locator('.editor__inner').waitFor();
     await ensureExplorerVisible(page);
-    await page.waitForFunction(() => document.querySelector('.explorer__workspace-switch')?.textContent.includes('Research'));
+    await page.waitForFunction(() => document.querySelector('.workspace-quick__name')?.textContent.includes('Research'));
     assert.equal(await page.locator('.explorer-node__item').filter({ hasText: 'Personal marker.md' }).count(), 0,
       'A newly created workspace has its own files');
     const researchUrl = page.url();
@@ -984,11 +1019,13 @@ async function assertWorkspaceCreation(browser, appUrl) {
     await ensureExplorerVisible(page);
     await createExplorerItem(page, 'Research marker.md');
     await page.locator('.editor__inner').fill('ONLY_RESEARCH_NOTE');
-    await page.getByRole('button', { name: 'Switch or create workspace', exact: true }).click();
-    await page.getByLabel('New workspace', { exact: true }).fill(' research ');
-    await page.getByRole('button', { name: 'Create & open workspace', exact: true }).click();
+    await page.getByRole('button', { name: 'Switch workspace', exact: true }).click();
+    await page.getByRole('button', { name: 'New workspace', exact: true }).click();
+    await page.getByLabel('Workspace name', { exact: true }).fill(' research ');
+    await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
     await page.getByRole('alert').filter({ hasText: 'already exists' }).waitFor();
     assert.equal(page.url(), researchUrl, 'Duplicate names keep the current notebook open');
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await page.getByRole('button', { name: 'Main workspace', exact: true }).click();
     await page.waitForURL(/#workspaceId=main$/);
     await page.locator('.editor__inner').waitFor();
@@ -997,7 +1034,7 @@ async function assertWorkspaceCreation(browser, appUrl) {
     await page.waitForFunction(() => document.querySelector('.editor__inner')?.textContent.includes('ONLY_PERSONAL_NOTE'));
     assert.equal(await page.locator('.explorer-node__item').filter({ hasText: 'Research marker.md' }).count(), 0,
       'Switching back restores the original files without mixing workspaces');
-    await page.getByRole('button', { name: 'Switch or create workspace', exact: true }).click();
+    await page.getByRole('button', { name: 'Switch workspace', exact: true }).click();
     await page.getByRole('button', { name: 'Research', exact: true }).click();
     await page.waitForURL(researchUrl);
     await page.locator('.editor__inner').waitFor();
@@ -1652,6 +1689,7 @@ async function assertOfflineHtmlRenders(browser, filePath, expectedHeading) {
 }
 
 async function assertFindReplaceWorks(page) {
+  await dismissPrompts(page);
   await ensureExplorerVisible(page);
   await createExplorerItem(page, 'find-replace-regression.md');
   const editor = page.locator('.editor__inner');
@@ -1779,6 +1817,7 @@ async function main() {
       return;
     }
     await assertWorkspaceCreation(browser, appUrl);
+    await assertPanelMotion(browser, appUrl);
     const landingPage = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await landingPage.goto(`http://127.0.0.1:${port}/`);
     await landingPage.getByRole('link', { name: 'Notebook', exact: true }).click();

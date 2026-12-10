@@ -8,8 +8,8 @@
     </div>
     <!-- Side bar -->
     <div class="navigation-bar__inner navigation-bar__inner--right navigation-bar__inner--button">
-      <a class="navigation-bar__button navigation-bar__button--menu button" v-if="light" href="app" target="_blank" v-title="'Open Restack'"><icon-database></icon-database></a>
-      <button class="navigation-bar__button navigation-bar__button--menu button" v-else tour-step-anchor="menu" @click="toggleSideBar()" v-title="'Toggle side bar'"><icon-database></icon-database></button>
+      <a class="navigation-bar__button navigation-bar__button--menu button" v-if="light" href="app" target="_blank" v-title="'Open Restack'"><icon-menu></icon-menu></a>
+      <button class="navigation-bar__button navigation-bar__button--menu button" v-else tour-step-anchor="menu" @click="toggleSideBar()" v-title="'Toggle side bar'"><icon-menu></icon-menu></button>
     </div>
     <div class="navigation-bar__inner navigation-bar__inner--right navigation-bar__inner--title flex flex--row">
       <!-- Title -->

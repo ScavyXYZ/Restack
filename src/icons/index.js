@@ -1,4 +1,6 @@
 import Vue from 'vue';
+import Menu from './Menu';
+
 import FormatBold from './FormatBold';
 import FormatItalic from './FormatItalic';
 import FormatQuoteClose from './FormatQuoteClose';
@@ -50,6 +52,7 @@ import Github from './Github';
 
 Vue.component('iconGithub', Github);
 
+Vue.component('iconMenu', Menu);
 Vue.component('iconFormatBold', FormatBold);
 Vue.component('iconFormatItalic', FormatItalic);
 Vue.component('iconFormatQuoteClose', FormatQuoteClose);

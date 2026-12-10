@@ -1,9 +1,11 @@
 <template>
   <div class="layout">
     <div class="layout__panel flex flex--row" :class="{'flex--end': styles.showSideBar}">
-      <div class="layout__panel layout__panel--explorer" v-show="styles.showExplorer" :aria-hidden="!styles.showExplorer" :style="{width: styles.layoutOverflow ? '100%' : constants.explorerWidth + 'px'}">
+      <transition name="file-panel">
+      <div class="layout__panel layout__panel--explorer" v-show="styles.showExplorer" :aria-hidden="!styles.showExplorer" :inert="!styles.showExplorer ? '' : null" :style="{width: styles.layoutOverflow ? '100%' : constants.explorerWidth + 'px'}">
         <explorer></explorer>
       </div>
+      </transition>
       <div class="layout__panel flex flex--column" tour-step-anchor="welcome,end" :style="{width: styles.innerWidth + 'px'}">
         <div class="layout__panel layout__panel--navigation-bar" v-show="styles.showNavigationBar" :style="{height: constants.navigationBarHeight + 'px'}">
           <navigation-bar @open-workspace-search="openWorkspaceSearch()"></navigation-bar>
@@ -26,9 +28,11 @@
           <status-bar></status-bar>
         </div>
       </div>
-      <div class="layout__panel layout__panel--side-bar" v-show="styles.showSideBar" :style="{width: styles.layoutOverflow ? '100%' : constants.sideBarWidth + 'px'}">
+      <transition name="menu-panel">
+      <div class="layout__panel layout__panel--side-bar" v-show="styles.showSideBar" :aria-hidden="!styles.showSideBar" :inert="!styles.showSideBar ? '' : null" :style="{width: styles.layoutOverflow ? '100%' : constants.sideBarWidth + 'px'}">
         <side-bar></side-bar>
       </div>
+      </transition>
     </div>
     <tour v-if="!light && !layoutSettings.welcomeTourFinished"></tour>
     <workspace-search-panel v-if="showWorkspaceSearch" @close="closeWorkspaceSearch()"></workspace-search-panel>
@@ -148,6 +152,16 @@ export default {
 .layout__panel--navigation-bar {
   background-color: $navbar-bg;
 }
+
+.file-panel-enter-active, .file-panel-leave-active,
+.menu-panel-enter-active, .menu-panel-leave-active {
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1), opacity 260ms ease;
+}
+
+.file-panel-enter-from, .file-panel-leave-to { transform: translateX(-100%); opacity: 0; }
+.menu-panel-enter-from, .menu-panel-leave-to { transform: translateX(100%); opacity: 0; }
+.file-panel-leave-active { position: absolute; left: 0; z-index: 6; pointer-events: none; }
+.menu-panel-leave-active { position: absolute; right: 0; z-index: 6; pointer-events: none; }
 
 .layout__panel--status-bar {
   background-color: #007acc;
