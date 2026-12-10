@@ -1031,7 +1031,7 @@ async function assertFileSelectionAndTrash(browser, appUrl) {
 }
 
 async function assertPanelMotion(browser, appUrl) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
   try {
     const page = await context.newPage();
     await page.goto(appUrl);
@@ -1042,20 +1042,27 @@ async function assertPanelMotion(browser, appUrl) {
       await page.getByRole('button', { name: 'Close explorer', exact: true }).click();
       await explorer.waitFor({ state: 'hidden' });
     }
-    const waitForMotion = selector => page.waitForFunction((value) => {
-      const panel = document.querySelector(value);
-      return panel && panel.getAnimations().some(animation => animation.playState === 'running'
-        && animation.effect.getKeyframes().some(frame => frame.transform && frame.transform !== 'none'));
-    }, selector, { timeout: 2_000 });
-    await page.getByRole('button', { name: 'Toggle explorer', exact: true }).click();
-    await waitForMotion('.layout__panel--explorer');
-    await page.getByRole('button', { name: 'Close explorer', exact: true }).click();
-    await waitForMotion('.layout__panel--explorer');
+    await page.evaluate(() => {
+      window.__panelMotionEvents = [];
+      document.addEventListener('transitionrun', event => {
+        if (event.propertyName !== 'transform') return;
+        const selector = ['.layout__panel--explorer', '.layout__panel--side-bar'].find(value => event.target.matches(value));
+        if (selector) window.__panelMotionEvents.push(selector);
+      }, true);
+    });
+    const checkMotion = async (selector, button) => {
+      await page.evaluate(() => { window.__panelMotionEvents = []; });
+      await page.getByRole('button', { name: button, exact: true }).click();
+      // Record the browser's transition event before clicking. Polling only for
+      // a currently running 260ms animation can miss it on a busy CI runner.
+      await page.waitForFunction(value => window.__panelMotionEvents.includes(value), selector, { timeout: 5_000 });
+      await page.locator(selector).evaluate(panel => Promise.all(panel.getAnimations().map(animation => animation.finished.catch(() => {}))));
+    };
+    await checkMotion('.layout__panel--explorer', 'Toggle explorer');
+    await checkMotion('.layout__panel--explorer', 'Close explorer');
     await explorer.waitFor({ state: 'hidden' });
-    await page.getByRole('button', { name: 'Toggle side bar', exact: true }).click();
-    await waitForMotion('.layout__panel--side-bar');
-    await page.getByRole('button', { name: 'Close side bar', exact: true }).click();
-    await waitForMotion('.layout__panel--side-bar');
+    await checkMotion('.layout__panel--side-bar', 'Toggle side bar');
+    await checkMotion('.layout__panel--side-bar', 'Close side bar');
     await page.locator('.layout__panel--side-bar').waitFor({ state: 'hidden' });
   } finally {
     await context.close();
@@ -2008,6 +2015,11 @@ async function main() {
     assert.equal(new URL(manifest.scope, manifestUrl).href, appUrl);
 
     browser = await chromium.launch({ headless: true });
+    if (process.argv.includes('--panel-only')) {
+      await assertPanelMotion(browser, appUrl);
+      console.log('Explorer and menu transitions passed.');
+      return;
+    }
     if (process.argv.includes('--welcome-export-only')) {
       await assertWelcomeHtmlExport(browser, appUrl);
       console.log('Complete Welcome HTML download passed: all headings, paragraphs, table cells, formulas and diagrams; scrolling is unlocked, with and without TOC.');
