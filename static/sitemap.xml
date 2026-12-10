@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-        <loc>https://scavyxyz.github.io/stackedit-serverless/</loc>
+        <loc>https://scavyxyz.github.io/Restack/</loc>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
-        <loc>https://scavyxyz.github.io/stackedit-serverless/app/</loc>
+        <loc>https://scavyxyz.github.io/Restack/app/</loc>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>

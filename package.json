@@ -1,11 +1,16 @@
 {
-  "name": "stackedit",
+  "name": "restack",
   "version": "5.15.4",
   "description": "Free, open-source, full-featured Markdown editor",
   "author": "Benoit Schweblin",
   "license": "Apache-2.0",
+  "homepage": "https://scavyxyz.github.io/Restack/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ScavyXYZ/Restack.git"
+  },
   "bugs": {
-    "url": "https://github.com/privapps/stackedit-serverless/issues"
+    "url": "https://github.com/ScavyXYZ/Restack/issues"
   },
   "scripts": {
     "postinstall": "node build/build-prism.js",

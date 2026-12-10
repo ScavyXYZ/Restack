@@ -1,4 +1,4 @@
-name: Verify and deploy StackEdit to GitHub Pages
+name: Verify and deploy Restack to GitHub Pages
 
 on:
   push:

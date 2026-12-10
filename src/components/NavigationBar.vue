@@ -8,6 +8,7 @@
     </div>
     <!-- Side bar -->
     <div class="navigation-bar__inner navigation-bar__inner--right navigation-bar__inner--button">
+      <button class="navigation-bar__button navigation-bar__button--appearance button" v-if="!light" aria-label="Appearance" @click="openAppearance()" v-title="'Appearance'"><icon-settings></icon-settings></button>
       <a class="navigation-bar__button navigation-bar__button--menu button" v-if="light" href="app" target="_blank" v-title="'Open Restack'"><icon-menu></icon-menu></a>
       <button class="navigation-bar__button navigation-bar__button--menu button" v-else tour-step-anchor="menu" @click="toggleSideBar()" v-title="'Toggle side bar'"><icon-menu></icon-menu></button>
     </div>
@@ -120,6 +121,11 @@ export default {
     },
   },
   methods: {
+    async openAppearance() {
+      try {
+        await store.dispatch('modal/open', 'settings');
+      } catch (error) { /* Cancel keeps the saved appearance. */ }
+    },
     ...mapActions('data', [
       'toggleExplorer',
       'toggleSideBar',

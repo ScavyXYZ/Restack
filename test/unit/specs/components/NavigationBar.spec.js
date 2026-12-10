@@ -3,6 +3,20 @@ import store from '../../../../src/store';
 import specUtils from '../specUtils';
 
 describe('NavigationBar.vue', () => {
+  it('opens appearance settings directly from the toolbar', async () => {
+    const wrapper = specUtils.shallowMount(NavigationBar);
+    const button = wrapper.find('.navigation-bar__button--appearance');
+    expect(button.attributes('aria-label')).toBe('Appearance');
+    await button.trigger('click');
+    expect(store.getters['modal/config'].type).toBe('settings');
+    store.getters['modal/config'].reject();
+  });
+
+  it('keeps appearance controls out of embedded notebooks', () => {
+    store.commit('setLight', true);
+    const wrapper = specUtils.shallowMount(NavigationBar);
+    expect(wrapper.find('.navigation-bar__button--appearance').exists()).toBe(false);
+  });
   it('should toggle the explorer', async () => specUtils.checkToggler(
     NavigationBar,
     wrapper => wrapper.find('.navigation-bar__button--explorer-toggler').trigger('click'),

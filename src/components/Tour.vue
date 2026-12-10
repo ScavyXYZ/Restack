@@ -40,7 +40,7 @@
       <div class="tour-step__inner" v-else-if="step === 'end'">
         <h2>Enjoy!</h2>
         <p>Your notes stay in this browser. Keep a workspace backup somewhere safe.</p>
-        <p>Restack is open source. Explore the project on <a target="_blank" rel="noopener noreferrer" href="https://github.com/ScavyXYZ/stackedit-serverless">GitHub</a>.</p>
+        <p>Restack is open source. Explore the project on <a target="_blank" rel="noopener noreferrer" href="https://github.com/ScavyXYZ/Restack">GitHub</a>.</p>
         <div class="tour-step__button-bar">
           <button class="button button--resolve" @click="finish">Ok</button>
         </div>
