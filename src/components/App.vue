@@ -1,5 +1,5 @@
 <template>
-  <div class="app" :class="classes" @keydown.esc="close">
+  <div class="app" :class="classes" :style="paletteStyle" :data-palette="appearance.colorPalette" @keydown.esc="close">
     <splash-screen v-if="!ready" :error="startupError"></splash-screen>
     <layout v-else></layout>
     <modal></modal>
@@ -23,6 +23,7 @@ import localDbSvc from '../services/localDbSvc';
 import workspaceSvc from '../services/workspaceSvc';
 import utils from '../services/utils';
 import store from '../store';
+import { getColorPalette, paletteVariables } from '../data/colorPalettes';
 import './common/vueGlobals';
 
 const themeClasses = {
@@ -43,9 +44,25 @@ export default {
     startupError: '',
   }),
   computed: {
+    appearance() {
+      return store.state.appearancePreview || store.getters['data/computedSettings'];
+    },
+    paletteStyle() {
+      return paletteVariables(this.appearance.colorPalette);
+    },
     classes() {
-      const result = themeClasses[store.getters['data/computedSettings'].colorTheme];
+      const result = themeClasses[this.appearance.colorTheme];
       return Array.isArray(result) ? result : themeClasses.light;
+    },
+  },
+  watch: {
+    appearance: {
+      immediate: true,
+      handler(value) {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        const selected = getColorPalette(value.colorPalette);
+        if (meta) meta.content = selected[value.colorTheme === 'light' ? 'light' : 'dark'].canvas;
+      },
     },
   },
   methods: {

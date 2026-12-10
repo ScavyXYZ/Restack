@@ -28,6 +28,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .glass-nav { display: flex; gap: 30px; }
 .glass-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 13px; }
 .glass-nav a:hover { color: var(--text); }
+.link-icon { width: 16px; height: 16px; flex: none; }
+.glass-nav a, .button, .site-footer a { gap: 8px; }
+.site-footer a { display: inline-flex; align-items: center; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 23px; border-radius: 7px; border: 1px solid var(--line); font-size: 14px; font-weight: 550; white-space: nowrap; }
 .button--primary { color: #243127; border-color: transparent; background: #bfd0b5; }
 .button--primary:hover { background: #d0dfc7; }

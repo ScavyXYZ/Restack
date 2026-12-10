@@ -47,7 +47,7 @@
     </menu-entry>
     <menu-entry @click.native="about">
       <template #icon><icon-help-circle></icon-help-circle></template>
-      About Tykho
+      About restack
     </menu-entry>
   </div>
 </template>

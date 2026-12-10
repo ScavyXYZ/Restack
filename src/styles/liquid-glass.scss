@@ -1,21 +1,21 @@
 // Optical material belongs to the chrome. The writing surface stays quiet.
 .app {
-  --glass-canvas: #e9ede7;
-  --glass-surface: #f7f9f4;
-  --glass-preview: #f0f4ed;
-  --glass-chrome: rgb(237 241 233 / 96%);
-  --glass-floating: #f7f9f4;
-  --glass-text: #2b3930;
-  --glass-muted: #536558;
-  --glass-line: rgb(70 99 76 / 18%);
-  --glass-highlight: rgb(255 255 255 / 85%);
-  --glass-hover: rgb(69 102 74 / 9%);
-  --glass-selected: #dce6d7;
-  --glass-accent: #45664a;
-  --glass-action: #45664a;
-  --glass-on-action: #fff;
-  --glass-action-hover: #36543b;
-  --glass-shadow: 0 12px 32px rgb(35 55 39 / 10%);
+  --glass-canvas: var(--palette-light-canvas, #e9ede7);
+  --glass-surface: var(--palette-light-surface, #f7f9f4);
+  --glass-preview: var(--palette-light-preview, #f0f4ed);
+  --glass-chrome: var(--palette-light-chrome, rgb(237 241 233 / 96%));
+  --glass-floating: var(--palette-light-floating, #f7f9f4);
+  --glass-text: var(--palette-light-text, #2b3930);
+  --glass-muted: var(--palette-light-muted, #536558);
+  --glass-line: var(--palette-light-line, rgb(70 99 76 / 18%));
+  --glass-highlight: var(--palette-light-highlight, rgb(255 255 255 / 85%));
+  --glass-hover: var(--palette-light-hover, rgb(69 102 74 / 9%));
+  --glass-selected: var(--palette-light-selected, #dce6d7);
+  --glass-accent: var(--palette-light-accent, #45664a);
+  --glass-action: var(--palette-light-action, #45664a);
+  --glass-on-action: var(--palette-light-on-action, #fff);
+  --glass-action-hover: var(--palette-light-action-hover, #36543b);
+  --glass-shadow: var(--palette-light-shadow, 0 12px 32px rgb(35 55 39 / 10%));
   color: var(--glass-text);
   background: var(--glass-canvas);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -23,22 +23,22 @@
 }
 
 .app.app--dark {
-  --glass-canvas: #151b19;
-  --glass-surface: #19211e;
-  --glass-preview: #1d2722;
-  --glass-chrome: rgb(28 37 33 / 96%);
-  --glass-floating: #222e28;
-  --glass-text: #e4eae3;
-  --glass-muted: #afbbb0;
-  --glass-line: rgb(176 195 178 / 14%);
-  --glass-highlight: rgb(223 236 219 / 8%);
-  --glass-hover: rgb(172 196 165 / 10%);
-  --glass-selected: #324439;
-  --glass-accent: #acc4a5;
-  --glass-action: #bfd0b5;
-  --glass-on-action: #243127;
-  --glass-action-hover: #d0dfc7;
-  --glass-shadow: 0 12px 36px rgb(0 0 0 / 24%);
+  --glass-canvas: var(--palette-dark-canvas, #151b19);
+  --glass-surface: var(--palette-dark-surface, #19211e);
+  --glass-preview: var(--palette-dark-preview, #1d2722);
+  --glass-chrome: var(--palette-dark-chrome, rgb(28 37 33 / 96%));
+  --glass-floating: var(--palette-dark-floating, #222e28);
+  --glass-text: var(--palette-dark-text, #e4eae3);
+  --glass-muted: var(--palette-dark-muted, #afbbb0);
+  --glass-line: var(--palette-dark-line, rgb(176 195 178 / 14%));
+  --glass-highlight: var(--palette-dark-highlight, rgb(223 236 219 / 8%));
+  --glass-hover: var(--palette-dark-hover, rgb(172 196 165 / 10%));
+  --glass-selected: var(--palette-dark-selected, #324439);
+  --glass-accent: var(--palette-dark-accent, #acc4a5);
+  --glass-action: var(--palette-dark-action, #bfd0b5);
+  --glass-on-action: var(--palette-dark-on-action, #243127);
+  --glass-action-hover: var(--palette-dark-action-hover, #d0dfc7);
+  --glass-shadow: var(--palette-dark-shadow, 0 12px 36px rgb(0 0 0 / 24%));
   color-scheme: dark;
 }
 

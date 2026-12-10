@@ -1,4 +1,4 @@
-# Tykho
+# restack
 
 A static, browser-based Markdown notebook based on [StackEdit](https://github.com/benweet/stackedit).
 

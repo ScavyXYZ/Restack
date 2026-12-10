@@ -46,6 +46,9 @@ import FormatListChecks from './FormatListChecks';
 import CheckCircle from './CheckCircle';
 import ContentCopy from './ContentCopy';
 import DotsHorizontal from './DotsHorizontal';
+import Github from './Github';
+
+Vue.component('iconGithub', Github);
 
 Vue.component('iconFormatBold', FormatBold);
 Vue.component('iconFormatItalic', FormatItalic);

@@ -2,9 +2,9 @@
   <modal-inner class="modal__inner-1--about-modal" aria-label="About">
     <div class="modal__content">
       <div class="logo-background"></div>
-      Tykho
+      restack
       <br>
-      <a target="_blank" rel="noopener noreferrer" href="https://scavyxyz.github.io/stackedit-serverless/">Project site</a> — <a target="_blank" rel="noopener noreferrer" href="https://github.com/ScavyXYZ/stackedit-serverless">Source code</a>
+      <a class="about-link" target="_blank" rel="noopener noreferrer" href="https://scavyxyz.github.io/stackedit-serverless/"><icon-open-in-new />Project site</a> — <a class="about-link" target="_blank" rel="noopener noreferrer" href="https://github.com/ScavyXYZ/stackedit-serverless"><icon-github />Source code</a>
       <hr>
       <small>Based on StackEdit.<br>© 2013-2019 Dock5 Software Ltd.<br>v{{version}}</small>
       <h3>FAQ</h3>
@@ -69,4 +69,7 @@ export default {
   font-size: 0.8em;
   line-height: 1.5;
 }
+
+.about-link { display: inline-flex; align-items: center; gap: 6px; }
+.about-link .icon { width: 16px; height: 16px; }
 </style>

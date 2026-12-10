@@ -307,6 +307,84 @@ async function assertMenuIconGeometry(page, panelName) {
   }
 }
 
+async function assertAppearancePreferences(browser, appUrl) {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(appUrl);
+    await page.locator('.editor__inner').waitFor({ state: 'visible' });
+    await dismissPrompts(page);
+    const originalSettings = await page.evaluate(() => (
+      document.querySelector('#app').__vue_app__._context.provides.store.getters['data/settings']
+    ));
+    await openMenu(page, 'Settings');
+    let dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
+    await dialog.waitFor({ state: 'visible' });
+    assert.equal(await dialog.getByRole('tab', { name: 'Appearance', exact: true })
+      .getAttribute('aria-selected'), 'true');
+    for (const theme of ['Light', 'Dark']) {
+      await dialog.getByRole('radio', { name: theme, exact: true }).check();
+      for (const palette of ['Sage', 'Ocean', 'Clay', 'Lavender', 'Graphite']) {
+        await dialog.getByRole('radio', { name: palette, exact: true }).check();
+        await page.waitForFunction(id => document.querySelector('.app').dataset.palette === id,
+          palette.toLowerCase());
+        await assertEnabledButtonContrast(dialog.getByRole('button', { name: 'Ok', exact: true }),
+          `${theme} ${palette} settings action`);
+        assert.equal(await page.evaluate(() => (
+          document.querySelector('#app').__vue_app__._context.provides.store.getters['data/settings']
+        )), originalSettings, 'Preview never persists settings before OK');
+      }
+    }
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.app').getAttribute('data-palette'), 'sage',
+      'Cancel restores the previous palette');
+    assert.equal(await page.locator('.app').evaluate(el => el.classList.contains('app--dark')), true,
+      'Cancel restores the previous theme');
+
+    await openMenu(page, 'Settings');
+    dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
+    await dialog.getByRole('radio', { name: 'Ocean', exact: true }).check();
+    await dialog.getByRole('radio', { name: 'Light', exact: true }).check();
+    await page.setViewportSize({ width: 390, height: 480 });
+    const bounds = await dialog.evaluate((element) => {
+      const box = element.querySelector('.modal__inner-2').getBoundingClientRect();
+      const buttons = element.querySelector('.modal__button-bar').getBoundingClientRect();
+      return { top: box.top, bottom: box.bottom, right: box.right, actions: buttons.bottom };
+    });
+    assert.ok(bounds.top >= 0 && bounds.bottom <= 480 && bounds.right <= 390
+      && bounds.actions <= bounds.bottom, 'Appearance actions stay reachable on a short mobile screen');
+    await dialog.getByRole('button', { name: 'Ok', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => {
+      const saved = JSON.parse(localStorage.getItem('data/settings'))?.data || '';
+      return saved.includes('colorPalette: ocean') && saved.includes('colorTheme: light');
+    });
+    await page.reload();
+    await page.locator('.editor__inner').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('.app').getAttribute('data-palette'), 'ocean',
+      'A saved palette survives a reload');
+    assert.equal(await page.locator('.app').evaluate(el => el.classList.contains('app--light')), true,
+      'A saved theme survives a reload');
+
+    await openMenu(page, 'Settings');
+    dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
+    const ocean = dialog.getByRole('radio', { name: 'Ocean', exact: true });
+    assert.equal(await ocean.isChecked(), true, 'Reopening Settings selects the saved palette');
+    await ocean.focus();
+    await ocean.press('ArrowRight');
+    assert.equal(await dialog.getByRole('radio', { name: 'Clay', exact: true }).isChecked(), true,
+      'The native radio group supports arrow-key selection');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.app').getAttribute('data-palette'), 'ocean',
+      'Escape rolls the draft palette back to the saved selection');
+  } finally {
+    await context.close();
+  }
+}
+
+
 async function assertSettingsDialogUsability(page) {
   const originalTheme = await page.evaluate(() => (
     document.querySelector('#app').__vue_app__._context.provides.store
@@ -329,6 +407,7 @@ async function assertSettingsDialogUsability(page) {
   assert.equal(await settingsButton.evaluate(element => document.activeElement === element), true,
     'Keyboard navigation reaches Settings OK');
   await assertFocusIndicatorContrast(settingsButton, 'Settings OK', '.modal__inner-2');
+  await dialog.getByRole('tab', { name: 'Custom settings', exact: true }).click();
   const customEditor = dialog.locator('.code-editor');
   const initialDraft = 'colorTheme: light\nfontSizeFactor: 1.25\n';
   await customEditor.fill(initialDraft);
@@ -523,6 +602,7 @@ async function assertSettingsDialogUsability(page) {
   await openMenu(page, 'Settings');
   dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
   await dialog.waitFor({ state: 'visible' });
+  await dialog.getByRole('tab', { name: 'Custom settings', exact: true }).click();
   await dialog.locator('.code-editor').fill('colorTheme: dark\nfontSizeFactor: 1.25\n');
   const saveButton = dialog.getByRole('button', { name: 'Ok', exact: true });
   await saveButton.focus();
@@ -537,6 +617,7 @@ async function assertSettingsDialogUsability(page) {
   await openMenu(page, 'Settings');
   dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
   await dialog.waitFor({ state: 'visible' });
+  await dialog.getByRole('tab', { name: 'Custom settings', exact: true }).click();
   assert.match(await dialog.locator('.code-editor').textContent(), /colorTheme: dark/,
     'Saved custom YAML is present when settings reopen');
   await dialog.getByRole('tab', { name: 'Default settings', exact: true }).click();
@@ -2344,6 +2425,7 @@ async function main() {
     await page.waitForFunction(() => (
       document.querySelector('.side-title__title')?.textContent.trim() === 'Workspaces'
     ));
+    await assertAppearancePreferences(browser, appUrl);
     await assertSettingsDialogUsability(page);
     const mainMenuEntries = await page.locator('.side-bar__panel--menu .menu-entry').allTextContents();
     assert.equal(mainMenuEntries.some(text => /synchroni[sz]e|publish|accounts?|history/i.test(text)), false,
@@ -3421,7 +3503,7 @@ async function main() {
       { timeout: 15_000 },
     );
     assert.equal(await embedded.getByRole('button', {
-      name: 'Close Tykho',
+      name: 'Close restack',
       exact: true,
     }).count(), 1, 'Embedded mode retains its close control');
     await embedded.locator('.editor__inner').fill('EMBEDDED_EDIT_MARKER');
@@ -3443,7 +3525,7 @@ async function main() {
     });
     assert.equal(embeddedState.parentId, 'temp', 'Embedded documents remain in the Temp folder');
     assert.match(embeddedState.text, /EMBEDDED_EDIT_MARKER/);
-    await embedded.getByRole('button', { name: 'Close Tykho', exact: true }).click();
+    await embedded.getByRole('button', { name: 'Close restack', exact: true }).click();
     await lightHost.waitForFunction(
       () => window.__stackeditMessages.some(message => message.data.type === 'close'),
       undefined,

@@ -26,7 +26,7 @@ import LinkModal from './modals/LinkModal';
 import ImageModal from './modals/ImageModal';
 import WorkspaceManagementModal from './modals/WorkspaceManagementModal';
 
-const getTabbables = container => container.querySelectorAll('a[href], button, .textfield, input[type=checkbox]')
+const getTabbables = container => container.querySelectorAll('a[href], button, .textfield, input[type=checkbox], input[type=radio]')
   // Filter enabled and visible element
   .cl_filter(el => !el.disabled && el.offsetParent !== null && !el.classList.contains('not-tabbable'));
 

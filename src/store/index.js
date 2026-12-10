@@ -43,8 +43,12 @@ const store = createStore({
     timeCounter: 0,
     localSaveStatus: 'saved',
     localSaveError: '',
+    appearancePreview: null,
   },
   mutations: {
+    setAppearancePreview: (state, value) => {
+      state.appearancePreview = value;
+    },
     setLight: (state, value) => {
       state.light = value;
     },

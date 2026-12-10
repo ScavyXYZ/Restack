@@ -87,7 +87,7 @@ const webpackConfig = merge(baseWebpackConfig, {
       logo: resolve('src/assets/favicon.svg'),
       mode: 'webapp',
       favicons: {
-        appName: 'Tykho',
+        appName: 'restack',
         appDescription: 'A quiet, local Markdown notebook',
         display: 'standalone',
         orientation: 'any',
