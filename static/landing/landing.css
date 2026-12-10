@@ -77,9 +77,6 @@ h1 { font-size: clamp(54px, 6.3vw, 82px); line-height: 1.08; font-weight: 450; l
 .sample-source { font: 12px/2 "SFMono-Regular", Consolas, monospace; white-space: pre-wrap; padding-top: 30px; }
 .syntax-mark { color: #cacaca; }
 .notebook__status { display: flex; justify-content: space-between; padding: 7px 20px; border-top: 1px solid var(--line); color: #b8b8b8; font-size: 9px; }
-.splash-screen__footer { padding: 18px 0 0; font-size: 12px; color: var(--muted); }
-.splash-screen__footer a { display: inline-flex; align-items: center; gap: 20px; min-height: 44px; }
-.splash-screen__footer a:hover { color: var(--text); }
 .section-wrap { max-width: 1160px; padding-left: 40px; padding-right: 40px; margin-left: auto; margin-right: auto; }
 .notebook-features { padding-top: 100px; padding-bottom: 90px; }
 .section-heading { scroll-margin-top: 24px; }

@@ -1715,7 +1715,7 @@ async function main() {
     }
     const landingPage = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await landingPage.goto(`http://127.0.0.1:${port}/`);
-    await landingPage.locator('.splash-screen__footer a').click();
+    await landingPage.getByRole('link', { name: 'Notebook', exact: true }).click();
     await landingPage.waitForFunction(() => {
       const anchor = document.querySelector('#anchor');
       if (window.location.hash !== '#anchor' || !anchor) {
@@ -1726,7 +1726,7 @@ async function main() {
     });
     assert.ok(
       await landingPage.evaluate(() => window.scrollY > 0),
-      'Read more should scroll to its section',
+      'Notebook navigation should scroll to its section',
     );
     await landingPage.close();
 
@@ -3542,7 +3542,7 @@ async function main() {
     );
     await lightContext.close();
 
-    console.log('Production browser smoke passed at / and /docs/app (Read more navigation, workspace search, backups, restore, security, service-worker update, offline reload, cross-tab saves, workspace isolation, embedded messaging).');
+    console.log('Production browser smoke passed at / and /docs/app (landing navigation, workspace search, backups, restore, security, service-worker update, offline reload, cross-tab saves, workspace isolation, embedded messaging).');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));
