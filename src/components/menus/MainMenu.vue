@@ -47,7 +47,7 @@
     </menu-entry>
     <menu-entry @click.native="about">
       <template #icon><icon-help-circle></icon-help-circle></template>
-      About restack
+      About Restack
     </menu-entry>
   </div>
 </template>

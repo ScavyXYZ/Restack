@@ -1,11 +1,11 @@
-# Welcome to restack!
+# Welcome to Restack!
 
-Hi! I'm your first Markdown file in **restack**. If you want to learn about restack, you can read me. If you want to play with Markdown, you can edit me. Once you have finished with me, you can create new files by opening the **file explorer** on the left corner of the navigation bar.
+Hi! I'm your first Markdown file in **Restack**. If you want to learn about Restack, you can read me. If you want to play with Markdown, you can edit me. Once you have finished with me, you can create new files by opening the **file explorer** on the left corner of the navigation bar.
 
 
 # Files
 
-restack stores your files in your browser, which means all your files are automatically saved locally and are accessible **offline!**
+Restack stores your files in your browser, which means all your files are automatically saved locally and are accessible **offline!**
 
 ## Create files and folders
 
@@ -25,7 +25,7 @@ You can delete the current file by clicking the **Remove** button in the file ex
 
 ## Export a file
 
-You can export the current file as Markdown or fixed styled HTML. HTML downloads include their styles and rendering assets so formatting travels with the document when opened away from restack. Links and image URLs in the note remain external and may need an internet connection. Use the browser's **Print** command to print or save as PDF.
+You can export the current file as Markdown or fixed styled HTML. HTML downloads include their styles and rendering assets so formatting travels with the document when opened away from Restack. Links and image URLs in the note remain external and may need an internet connection. Use the browser's **Print** command to print or save as PDF.
 
 
 # Search your workspace
@@ -44,7 +44,7 @@ Use **Import/export** to import Markdown or HTML files from your device. HTML is
 
 # Markdown extensions
 
-restack extends the standard Markdown syntax by adding extra **Markdown extensions**, providing you with some nice features.
+Restack extends the standard Markdown syntax by adding extra **Markdown extensions**, providing you with some nice features.
 
 > **ProTip:** You can disable any **Markdown extension** in the **File properties** dialog.
 

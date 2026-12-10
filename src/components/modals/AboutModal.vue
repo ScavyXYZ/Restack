@@ -2,7 +2,7 @@
   <modal-inner class="modal__inner-1--about-modal" aria-label="About">
     <div class="modal__content">
       <div class="logo-background"></div>
-      restack
+      Restack
       <br>
       <a class="about-link" target="_blank" rel="noopener noreferrer" href="https://scavyxyz.github.io/stackedit-serverless/"><icon-open-in-new />Project site</a> — <a class="about-link" target="_blank" rel="noopener noreferrer" href="https://github.com/ScavyXYZ/stackedit-serverless"><icon-github />Source code</a>
       <hr>

@@ -1,8 +1,8 @@
 <template>
   <div class="explorer flex flex--column">
-    <a class="workspace-brand" href="../" aria-label="restack home">
+    <a class="workspace-brand" href="../" aria-label="Restack home">
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m5 11 11-6 11 6-11 6L5 11Zm0 6 11 6 11-6M5 23l11 6 11-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      <span>restack</span>
+      <span>Restack</span>
     </a>
     <div class="side-title flex flex--row flex--space-between">
       <div class="flex flex--row">

@@ -12,7 +12,7 @@
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: 120px; }
 body { margin: 0; font-size: 16px; line-height: 1.6; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
@@ -22,10 +22,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 .skip-link { position: fixed; top: -100px; left: 20px; padding: 12px; background: #fff; color: #111; z-index: 20; }
 .skip-link:focus { top: 10px; }
-.site-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1160px; margin: auto; padding: 30px 40px; }
+.site-header { position: sticky; top: 0; z-index: 10; background: #151b19ed; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1160px; margin: auto; padding: 30px 40px; }
 .wordmark { display: inline-flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 550; letter-spacing: -.5px; }
 .brand-symbol { width: 24px; height: 24px; color: #afbbb0; }
-.glass-nav { display: flex; gap: 30px; }
+.glass-nav { display: flex; align-items: center; gap: 30px; }
 .glass-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 13px; }
 .glass-nav a:hover { color: var(--text); }
 .link-icon { width: 16px; height: 16px; flex: none; }
@@ -34,6 +34,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 23px; border-radius: 7px; border: 1px solid var(--line); font-size: 14px; font-weight: 550; white-space: nowrap; }
 .button--primary { color: #243127; border-color: transparent; background: #bfd0b5; }
 .button--primary:hover { background: #d0dfc7; }
+.glass-nav .header-open { color: #243127; }
+.glass-nav .header-open:hover { color: #243127; }
 .hero { max-width: 1160px; margin: auto; padding: 85px 40px 0; }
 .hero__copy { max-width: 680px; }
 h1 { font-size: clamp(54px, 6.3vw, 82px); line-height: 1.08; font-weight: 450; letter-spacing: -.055em; margin: 0; }
@@ -102,7 +104,8 @@ h2 { font-size: clamp(28px, 3.2vw, 38px); letter-spacing: -.04em; font-weight: 4
   .feature-list { gap: 28px; }
 }
 @media (max-width: 650px) {
-  .site-header { padding: 20px 24px; }
+  .site-header { padding: 16px 24px; gap: 16px; }
+  .header-open { padding: 0 14px; }
   .wordmark { font-size: 17px; }
   .glass-nav a:not(:last-child) { display: none; }
   .hero { padding: 54px 24px 0; }
