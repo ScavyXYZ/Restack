@@ -17,8 +17,8 @@ if (header && notebookAction) {
   const headerObserver = new IntersectionObserver(([entry]) => {
     notebookAction.classList.toggle(
       'header-open--expanded',
-      !entry.isIntersecting && entry.boundingClientRect.bottom <= 0,
+      entry.boundingClientRect.top < 0 && entry.intersectionRatio <= 0.9,
     );
-  });
+  }, { threshold: 0.9 });
   headerObserver.observe(header);
 }
