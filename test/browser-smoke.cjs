@@ -1744,6 +1744,19 @@ async function assertOfflineHtmlRenders(browser, filePath, expectedHeading, expe
     assert.equal(exportedStyle.maxWidth, '750px');
     assert.ok(exportedStyle.stylesheetRules > 0, 'Exported document includes its own stylesheet');
     assert.deepEqual(externalRequests, [], 'Offline export does not request app or third-party assets');
+    for (const width of [1280, 390]) {
+      await exportedPage.setViewportSize({ width, height: 600 });
+      await exportedPage.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
+      const scrolling = await exportedPage.evaluate(() => ({
+        position: getComputedStyle(document.body).position,
+        overflow: getComputedStyle(document.body).overflowY,
+        lastBottom: document.querySelector('.stackedit__html').lastElementChild.getBoundingClientRect().bottom,
+        viewportHeight: window.innerHeight,
+      }));
+      assert.notEqual(scrolling.position, 'fixed', 'Standalone HTML is not locked to the editor viewport');
+      assert.notEqual(scrolling.overflow, 'hidden', 'Standalone HTML allows scrolling');
+      assert.ok(scrolling.lastBottom <= scrolling.viewportHeight + 2, `The end of the exported document is reachable at ${width}px`);
+    }
     if (expectedDiagrams) {
       await exportedPage.evaluate(() => document.fonts.ready);
       for (const width of [1280, 390]) {

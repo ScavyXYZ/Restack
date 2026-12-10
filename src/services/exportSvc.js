@@ -173,7 +173,10 @@ export default {
     const embeddedStyles = await getEmbeddedStyles();
     const tocColumn = tocHtml ? `<div class="stackedit__left">${tocHtml}</div>` : '';
     const standaloneStyles = [
-      includeToc ? '' : '.stackedit__right { left: 0; }',
+      'html { height: auto; overflow-y: auto; }',
+      'body.stackedit { position: static; overflow: visible; height: auto; min-height: 100vh; }',
+      '.stackedit__right { position: relative; top: auto; left: auto; right: auto; }',
+      tocHtml ? '@media (min-width: 1060px) { .stackedit__right { margin-left: 250px; } }' : '',
       '@media print {',
       '  html, body { height: auto !important; }',
       '  body { position: static !important; overflow: visible !important; }',
