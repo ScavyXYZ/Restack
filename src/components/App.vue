@@ -12,6 +12,7 @@
 import '../styles';
 import '../styles/markdownHighlighting.scss';
 import '../styles/app.scss';
+import '../styles/liquid-glass.scss';
 import Layout from './Layout';
 import Modal from './Modal';
 import Notification from './Notification';

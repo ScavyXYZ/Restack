@@ -308,6 +308,10 @@ async function assertMenuIconGeometry(page, panelName) {
 }
 
 async function assertSettingsDialogUsability(page) {
+  const originalTheme = await page.evaluate(() => (
+    document.querySelector('#app').__vue_app__._context.provides.store
+      .getters['data/computedSettings'].colorTheme
+  ));
   const storedSettings = await page.evaluate(() => (
     document.querySelector('#app').__vue_app__._context.provides.store.getters['data/settings']
   ));
@@ -564,9 +568,9 @@ async function assertSettingsDialogUsability(page) {
   await dialog.getByRole('tab', { name: 'Custom settings', exact: true }).click();
   await dialog.locator('.code-editor').fill(storedSettings);
   await dialog.getByRole('button', { name: 'Ok', exact: true }).click();
-  await page.waitForFunction(() => (
-    document.querySelector('#app .app')?.classList.contains('app--light')
-  ));
+  await page.waitForFunction(theme => (
+    document.querySelector('#app .app')?.classList.contains(`app--${theme}`)
+  ), originalTheme);
   assert.equal(await page.evaluate(() => (
     document.querySelector('#app').__vue_app__._context.provides.store.getters['data/settings']
   )), storedSettings, 'The isolated browser fixture restores its original settings');

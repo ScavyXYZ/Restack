@@ -11,7 +11,7 @@ pagedownButtons.forEach((button) => {
 });
 
 const minPadding = 25;
-const editorTopPadding = 10;
+const editorTopPadding = 30;
 const navigationBarEditButtonsWidth = (34 * buttonCount) + (8 * spacerCount); // buttons + spacers
 const navigationBarLeftButtonWidth = 38 + 4 + 12;
 const navigationBarRightButtonWidth = 38 + 8;
@@ -23,9 +23,9 @@ const constants = {
   editorMinWidth: 320,
   explorerWidth: 260,
   sideBarWidth: 280,
-  navigationBarHeight: 44,
+  navigationBarHeight: 56,
   buttonBarWidth: 26,
-  statusBarHeight: 20,
+  statusBarHeight: 28,
 };
 
 function computeStyles(state, getters, layoutSettings = getters['data/layoutSettings'], styles = {
