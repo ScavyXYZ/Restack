@@ -1,5 +1,6 @@
 // Optical material belongs to the chrome. The writing surface stays quiet.
 .app {
+  --glass-danger: var(--palette-light-danger, #b42318);
   --glass-canvas: var(--palette-light-canvas, #e9ede7);
   --glass-surface: var(--palette-light-surface, #f7f9f4);
   --glass-preview: var(--palette-light-preview, #f0f4ed);
@@ -23,6 +24,7 @@
 }
 
 .app.app--dark {
+  --glass-danger: var(--palette-dark-danger, #ffb4ab);
   --glass-canvas: var(--palette-dark-canvas, #151b19);
   --glass-surface: var(--palette-dark-surface, #19211e);
   --glass-preview: var(--palette-dark-preview, #1d2722);
@@ -393,3 +395,21 @@
   }
   .app .modal { backdrop-filter: none; background: rgb(10 20 15 / 80%); }
 }
+
+.app .button.button--danger {
+  color: var(--glass-danger);
+}
+.app .button.button--danger:not(:disabled):is(:hover, :focus, :active) {
+  color: var(--glass-danger);
+  background-color: var(--glass-hover);
+}
+.app .button.button--resolve.button--danger {
+  color: var(--glass-danger);
+  background: transparent;
+  border: 1px solid var(--glass-line);
+}
+.app .button.button--resolve.button--danger:not(:disabled):hover {
+  color: var(--glass-danger);
+  background: var(--glass-hover);
+}
+.app .button.button--danger:disabled { color: var(--glass-muted); }

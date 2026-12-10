@@ -1,4 +1,4 @@
-const tones = (values) => {
+const tones = (values, mode) => {
   const [canvas, surface, preview, chrome, text, muted, selected, accent,
     action, onAction, actionHover] = values;
   return {
@@ -6,11 +6,12 @@ const tones = (values) => {
     line: `${muted}33`, highlight: '#ffffff14', hover: `${accent}14`, selected,
     accent, action, 'on-action': onAction, 'action-hover': actionHover,
     shadow: '0 12px 32px #00000024',
+    danger: mode === 'light' ? '#b42318' : '#ffb4ab',
   };
 };
 
 const palette = (id, name, light, dark) => ({
-  id, name, light: tones(light), dark: tones(dark),
+  id, name, light: tones(light, 'light'), dark: tones(dark, 'dark'),
 });
 
 export const colorPalettes = [

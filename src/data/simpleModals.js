@@ -1,5 +1,6 @@
-const simpleModal = (contentHtml, rejectText, resolveText) => ({
+const simpleModal = (contentHtml, rejectText, resolveText, danger = false) => ({
   contentHtml: typeof contentHtml === 'function' ? contentHtml : () => contentHtml,
+  danger,
   rejectText,
   resolveText,
 });
@@ -18,6 +19,7 @@ export default {
     config => `<p>You are about to delete the folder <b>${escapeHtml(config.item.name)}</b>. Its files will be moved to Trash. Are you sure?</p>`,
     'No',
     'Yes, delete',
+    true,
   ),
   itemsDeletion: simpleModal(
     (config) => {
@@ -29,21 +31,25 @@ export default {
     },
     'Cancel',
     'Delete selected',
+    true,
   ),
   permanentDeletion: simpleModal(
     config => `<p>Permanently delete <b>${escapeHtml(config.item.name)}</b>? This cannot be undone.</p>`,
     'Cancel',
     'Delete permanently',
+    true,
   ),
   removeWorkspace: simpleModal(
     '<p>You are about to remove a workspace locally. Are you sure?</p>',
     'No',
     'Yes, remove',
+    true,
   ),
   reset: simpleModal(
     '<p>This will clean all your workspaces locally. Are you sure?</p>',
     'No',
     'Yes, clean',
+    true,
   ),
   stripName: simpleModal(
     config => `<p><b>${escapeHtml(config.item.name)}</b> contains illegal characters. Do you want to strip them?</p>`,
@@ -54,16 +60,19 @@ export default {
     config => `<p>You are about to permanently delete the temporary file <b>${escapeHtml(config.item.name)}</b>. Are you sure?</p>`,
     'No',
     'Yes, delete',
+    true,
   ),
   tempFolderDeletion: simpleModal(
     '<p>You are about to permanently delete all the temporary files. Are you sure?</p>',
     'No',
     'Yes, delete all',
+    true,
   ),
   trashDeletion: simpleModal(
     '<p>Permanently delete everything in Trash? This cannot be undone.</p>',
     'Cancel',
     'Empty Trash',
+    true,
   ),
   unauthorizedName: simpleModal(
     config => `<p><b>${escapeHtml(config.item.name)}</b> is an unauthorized name.</p>`,

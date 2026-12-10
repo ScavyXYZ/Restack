@@ -987,6 +987,12 @@ async function assertFileSelectionAndTrash(browser, appUrl) {
     await row('Gamma.md').click({ modifiers: ['Shift'] });
     await page.getByRole('tree', { name: 'Files' }).press('Delete');
     const dialog = page.locator('.modal');
+    const deleteConfirmation = dialog.getByRole('button', { name: 'Delete selected', exact: true });
+    assert.match(await deleteConfirmation.getAttribute('class'), /button--danger/);
+    const dangerColor = await deleteConfirmation.evaluate(element => getComputedStyle(element).color);
+    const [red, green, blue] = dangerColor.match(/[\d.]+/g).map(Number);
+    assert.ok(red > green * 1.3 && red > blue * 1.3, 'The destructive confirmation uses red text');
+    assert.doesNotMatch(await dialog.getByRole('button', { name: 'Cancel', exact: true }).getAttribute('class'), /button--danger/);
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
     assert.deepEqual(await selectedNames(), ['Alpha.md', 'Beta.md', 'Gamma.md']);
     await page.locator('.side-title__button--delete').click();
@@ -1701,7 +1707,7 @@ async function assertHtmlExportFailure(page) {
   }
 }
 
-async function assertOfflineHtmlRenders(browser, filePath, expectedHeading) {
+async function assertOfflineHtmlRenders(browser, filePath, expectedHeading, expectedDiagrams = 0) {
   const offlineContext = await browser.newContext({ offline: true });
   const exportedPage = await offlineContext.newPage();
   const htmlPath = `${filePath}.html`;
@@ -1738,6 +1744,37 @@ async function assertOfflineHtmlRenders(browser, filePath, expectedHeading) {
     assert.equal(exportedStyle.maxWidth, '750px');
     assert.ok(exportedStyle.stylesheetRules > 0, 'Exported document includes its own stylesheet');
     assert.deepEqual(externalRequests, [], 'Offline export does not request app or third-party assets');
+    if (expectedDiagrams) {
+      await exportedPage.evaluate(() => document.fonts.ready);
+      for (const width of [1280, 390]) {
+        await exportedPage.setViewportSize({ width, height: 900 });
+        const diagrams = await exportedPage.locator('svg[id^="mermaid-svg-"]').evaluateAll(elements => elements.map((svg) => {
+          const rectangle = svg.getBoundingClientRect();
+          const box = svg.getBBox();
+          const viewport = svg.viewBox.baseVal;
+          const references = [...svg.querySelectorAll('[marker-end], [marker-start], [clip-path]')]
+            .flatMap(element => ['marker-end', 'marker-start', 'clip-path'].map(name => element.getAttribute(name) || ''))
+            .flatMap(value => [...value.matchAll(/url\(["']?#([^\s)"']+)/g)].map(match => match[1]));
+          return {
+            id: svg.id, width: rectangle.width, height: rectangle.height,
+            labels: svg.textContent.trim().length,
+            contentWidth: svg.closest('.stackedit__html').getBoundingClientRect().width,
+            clipped: box.x < viewport.x - 3 || box.y < viewport.y - 3
+              || box.x + box.width > viewport.x + viewport.width + 3
+              || box.y + box.height > viewport.y + viewport.height + 3,
+            missingReferences: references.filter(id => !document.getElementById(id)),
+          };
+        }));
+        assert.equal(diagrams.length, expectedDiagrams, 'Every exported diagram remains an SVG offline');
+        assert.equal(new Set(diagrams.map(diagram => diagram.id)).size, expectedDiagrams, 'Diagram IDs remain unique');
+        for (const diagram of diagrams) {
+          assert.ok(diagram.width > 20 && diagram.height > 20 && diagram.labels > 0, `Diagram is visible at ${width}px: ${JSON.stringify(diagram)}`);
+          assert.ok(diagram.width <= diagram.contentWidth + 2, `Diagram fits the document at ${width}px: ${JSON.stringify(diagram)}`);
+          assert.equal(diagram.clipped, false, `Diagram is not cropped: ${JSON.stringify(diagram)}`);
+          assert.deepEqual(diagram.missingReferences, [], 'Arrowheads and clip paths resolve inside the standalone document');
+        }
+      }
+    }
     await exportedPage.emulateMedia({ media: 'print' });
     const printLayout = await exportedPage.locator('.stackedit__right').evaluate(element => ({
       display: getComputedStyle(element).display,
@@ -1745,9 +1782,48 @@ async function assertOfflineHtmlRenders(browser, filePath, expectedHeading) {
     }));
     assert.equal(printLayout.display, 'block');
     assert.ok(printLayout.headingHeight > 0, 'Standalone print styles keep document content visible');
+    if (expectedDiagrams) {
+      assert.equal(await exportedPage.locator('svg[id^="mermaid-svg-"]:visible').count(), expectedDiagrams,
+        'All diagrams remain visible in print mode');
+    }
   } finally {
     await offlineContext.close();
     await fs.rm(htmlPath, { force: true });
+  }
+}
+
+async function assertDiagramHtmlExport(browser, appUrl) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(appUrl);
+    await page.locator('.editor__inner').waitFor();
+    await dismissPrompts(page);
+    await openMenu(page, 'Import/export');
+    await page.locator('#import-markdown-file-input').setInputFiles({
+      name: 'diagram-export-check.md', mimeType: 'text/markdown',
+      buffer: Buffer.from([
+        '# Diagram export check',
+        '## Flowchart',
+        '```mermaid\nflowchart LR\n  A["Нотатка з довгою назвою"] --> B{Зберегти?}\n  B -->|Так| C[Готово]\n  B -->|Ні| A\n```',
+        '## Sequence',
+        '```mermaid\nsequenceDiagram\n  participant U as Користувач\n  participant N as Блокнот\n  U->>N: Зберегти нотатку\n  Note over U,N: Дані залишаються у браузері\n  N-->>U: Готово\n```',
+        '## Classes',
+        '```mermaid\nclassDiagram\n  Notebook "1" --> "many" Note\n  class Note {\n    +String title\n    +save()\n  }\n```',
+        '## Schedule',
+        '```mermaid\ngantt\n  title План роботи\n  dateFormat YYYY-MM-DD\n  section Нотатки\n  Чернетка :a1, 2026-12-10, 2d\n  Перевірка :after a1, 1d\n```',
+      ].join('\n\n')),
+    });
+    await page.waitForFunction(() => document.querySelectorAll('.preview svg[id^="mermaid-svg-"]').length === 4,
+      null, { timeout: 30_000 });
+    const result = await exportHtml(page, { tableOfContents: true });
+    assert.doesNotMatch(result.text, /<script\b|<code\b[^>]*language-mermaid/);
+    await assertOfflineHtmlRenders(browser, result.path, 'Diagram export check', 4);
+    if (process.env.RESTACK_EXPORT_ARTIFACT) {
+      await fs.copyFile(result.path, process.env.RESTACK_EXPORT_ARTIFACT);
+    }
+  } finally {
+    await context.close();
   }
 }
 
@@ -1868,6 +1944,11 @@ async function main() {
     assert.equal(new URL(manifest.scope, manifestUrl).href, appUrl);
 
     browser = await chromium.launch({ headless: true });
+    if (process.argv.includes('--html-export-only')) {
+      await assertDiagramHtmlExport(browser, appUrl);
+      console.log('Standalone diagram HTML export passed offline, at desktop and mobile widths, and in print mode.');
+      return;
+    }
     if (process.argv.includes('--selection-only')) {
       await assertFileSelectionAndTrash(browser, appUrl);
       const firefoxBrowser = await firefox.launch({ headless: true });
@@ -1890,6 +1971,7 @@ async function main() {
     await assertWorkspaceCreation(browser, appUrl);
     await assertPanelMotion(browser, appUrl);
     await assertFileSelectionAndTrash(browser, appUrl);
+    await assertDiagramHtmlExport(browser, appUrl);
     const landingPage = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await landingPage.goto(`http://127.0.0.1:${port}/`);
     await landingPage.getByRole('link', { name: 'Notebook', exact: true }).click();

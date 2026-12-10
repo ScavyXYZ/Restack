@@ -45,6 +45,7 @@ describe('appearance preferences', () => {
       const colors = palette[mode];
       [colors.surface, colors.preview, colors.floating, colors.selected].forEach((surface) => {
         expect(contrast(colors.text, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(colors.danger, surface)).toBeGreaterThanOrEqual(4.5);
       });
       expect(contrast(colors.muted, colors.floating)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(colors['on-action'], colors.action)).toBeGreaterThanOrEqual(4.5);
