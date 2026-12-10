@@ -1,18 +1,18 @@
 // Optical material belongs to the chrome. The writing surface stays quiet.
 .app {
-  --glass-canvas: #e9eff5;
-  --glass-surface: #f8fbfe;
-  --glass-preview: #f0f5fa;
-  --glass-chrome: rgb(238 244 251 / 94%);
-  --glass-floating: #f8fbfe;
+  --glass-canvas: #eef0f2;
+  --glass-surface: #fafbfc;
+  --glass-preview: #f5f6f7;
+  --glass-chrome: rgb(241 243 245 / 96%);
+  --glass-floating: #fafbfc;
   --glass-text: #24364b;
   --glass-muted: #52677e;
   --glass-line: rgb(72 102 136 / 18%);
   --glass-highlight: rgb(255 255 255 / 85%);
   --glass-hover: rgb(68 113 162 / 10%);
-  --glass-selected: #d4e5f8;
+  --glass-selected: #e1e8ee;
   --glass-accent: #1265ab;
-  --glass-shadow: 0 18px 55px rgb(37 60 88 / 15%);
+  --glass-shadow: 0 12px 32px rgb(37 60 88 / 10%);
   color: var(--glass-text);
   background: var(--glass-canvas);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -20,19 +20,19 @@
 }
 
 .app.app--dark {
-  --glass-canvas: #080d16;
-  --glass-surface: #101824;
-  --glass-preview: #131e2c;
-  --glass-chrome: rgb(22 34 50 / 94%);
-  --glass-floating: #182638;
+  --glass-canvas: #101316;
+  --glass-surface: #14181c;
+  --glass-preview: #171c21;
+  --glass-chrome: rgb(25 30 35 / 96%);
+  --glass-floating: #1d242b;
   --glass-text: #e0e8f4;
   --glass-muted: #a5b6cb;
-  --glass-line: rgb(169 195 226 / 17%);
-  --glass-highlight: rgb(207 230 255 / 17%);
+  --glass-line: rgb(193 207 222 / 11%);
+  --glass-highlight: rgb(224 236 248 / 8%);
   --glass-hover: rgb(162 201 248 / 10%);
-  --glass-selected: #263f5d;
-  --glass-accent: #9acfff;
-  --glass-shadow: 0 20px 65px rgb(0 0 0 / 38%);
+  --glass-selected: #29343f;
+  --glass-accent: #b3d6f7;
+  --glass-shadow: 0 12px 36px rgb(0 0 0 / 24%);
   color-scheme: dark;
 }
 
@@ -45,8 +45,6 @@
 .app .layout__panel--side-bar {
   color: var(--glass-text);
   background: var(--glass-chrome);
-  background-image: linear-gradient(145deg, var(--glass-highlight), transparent 38%);
-  box-shadow: inset 0 1px var(--glass-highlight);
   backdrop-filter: blur(24px) saturate(125%);
 }
 
@@ -60,31 +58,6 @@
 
 .app .layout__panel--navigation-bar {
   border-bottom: 1px solid var(--glass-line);
-}
-
-@media (min-width: 651px) {
-  .app .layout__panel--explorer,
-  .app .layout__panel--side-bar {
-    background: var(--glass-canvas);
-    border: 0;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-
-  .app .explorer,
-  .app .side-bar {
-    width: calc(100% - 16px);
-    height: calc(100% - 16px);
-    margin: 8px;
-    overflow: hidden;
-    border: 1px solid var(--glass-line);
-    border-top-color: var(--glass-highlight);
-    border-radius: 18px;
-    background: var(--glass-chrome);
-    background-image: linear-gradient(150deg, var(--glass-highlight), transparent 42%);
-    box-shadow: inset 0 1px var(--glass-highlight), 0 8px 24px rgb(0 0 0 / 8%);
-    backdrop-filter: blur(24px) saturate(125%);
-  }
 }
 
 .app.app .layout__panel--editor {
@@ -129,16 +102,7 @@
 }
 
 .app .navigation-bar {
-  top: 5px;
-  left: 6px;
-  width: calc(100% - 12px);
-  height: 46px;
-  padding-top: 4px;
-  border: 1px solid var(--glass-line);
-  border-top-color: var(--glass-highlight);
-  border-radius: 14px;
-  background: linear-gradient(165deg, var(--glass-highlight), transparent 65%);
-  box-shadow: inset 0 1px var(--glass-highlight), 0 4px 14px rgb(0 0 0 / 6%);
+  padding-top: 10px;
 }
 
 .app .button {
@@ -167,15 +131,8 @@
 
 .app .navigation-bar__button:not(:disabled):hover {
   color: var(--glass-text);
-  box-shadow: inset 0 1px var(--glass-highlight);
 }
 
-.app .navigation-bar__inner--left {
-  height: 36px;
-  border-radius: 12px;
-  background: linear-gradient(170deg, var(--glass-highlight), transparent 65%);
-  box-shadow: inset 0 1px var(--glass-highlight), inset 0 -1px var(--glass-line);
-}
 
 .app .button-bar__button {
   color: var(--glass-muted);
@@ -206,33 +163,24 @@
 .app .workspace-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 23px 22px 19px;
+  gap: 9px;
+  padding: 20px 18px;
   color: var(--glass-text);
   text-decoration: none;
   flex: none;
 }
 
 .app .workspace-brand svg {
-  width: 28px;
-  height: 28px;
-  color: var(--glass-accent);
+  width: 22px;
+  height: 22px;
+  color: var(--glass-muted);
 }
 
 .app .workspace-brand > span {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 550;
   letter-spacing: -.6px;
   line-height: 1.25;
-}
-
-.app .workspace-brand small {
-  display: block;
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--glass-muted);
-  letter-spacing: .02em;
-  margin-top: 5px;
 }
 
 .app .side-title {
@@ -277,7 +225,6 @@
 .app .explorer__tree:focus .explorer-node--selected > .explorer-node__item {
   color: var(--glass-text);
   background: var(--glass-selected);
-  box-shadow: inset 0 1px var(--glass-highlight);
 }
 
 .app .explorer-node--trash > .explorer-node__item,
@@ -329,8 +276,8 @@
   color: var(--glass-text);
   background: var(--glass-floating);
   border: 1px solid var(--glass-line);
-  border-radius: 20px;
-  box-shadow: inset 0 1px var(--glass-highlight), var(--glass-shadow);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
 }
 
 .app .modal__inner-2::before,
@@ -342,8 +289,8 @@
   color: var(--glass-text);
   background: var(--glass-floating);
   border: 1px solid var(--glass-line);
-  border-radius: 16px;
-  box-shadow: inset 0 1px var(--glass-highlight), var(--glass-shadow);
+  border-radius: 10px;
+  box-shadow: var(--glass-shadow);
 }
 
 .app .tour-step .tour-step__inner::before { border-top-color: var(--glass-floating); }
@@ -367,10 +314,9 @@
 .app .button.button--resolve {
   color: #fff;
   background: #1265ab;
-  border-radius: 100px;
+  border-radius: 8px;
   font-size: 15px;
   font-weight: 550;
-  box-shadow: inset 0 1px rgb(255 255 255 / 30%);
 }
 
 .app .button.button--resolve:not(:disabled):hover {
@@ -390,8 +336,8 @@
 
 .app .context-menu__inner,
 .app .workspace-search {
-  border-radius: 16px;
-  box-shadow: inset 0 1px var(--glass-highlight), var(--glass-shadow);
+  border-radius: 10px;
+  box-shadow: var(--glass-shadow);
 }
 
 .app .context-menu__inner {

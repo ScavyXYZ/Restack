@@ -15,27 +15,24 @@
   <header class="site-header">
     <a class="wordmark" href="#" aria-label="StackEdit home">
       <svg class="brand-symbol" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m5 11 11-6 11 6-11 6L5 11Zm0 6 11 6 11-6M5 23l11 6 11-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      StackEdit<span class="wordmark__edition">Serverless</span>
+      StackEdit
     </a>
-    <nav class="glass-nav" aria-label="Main navigation"><a href="#anchor">The notebook</a><a href="#your-notes">Your notes, yours</a><a href="https://github.com/ScavyXYZ/stackedit-serverless">GitHub</a></nav>
-    <a class="button button--small" href="app/">Open editor</a>
+    <nav class="glass-nav" aria-label="Main navigation"><a href="#anchor">Notebook</a><a href="#your-notes">Privacy</a><a href="https://github.com/ScavyXYZ/stackedit-serverless">GitHub</a></nav>
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__copy">
-        <p class="eyebrow">An open-source Markdown notebook</p>
-        <h1 id="hero-title">A clear space.<br>For your <span>thoughts.</span></h1>
-        <div class="hero__bottom"><p>From the first rough line to the idea worth keeping.<br class="desktop-break"> Just you, your words, and a little room to think.</p><div class="hero__actions"><a class="button button--primary" href="app/">Start writing</a><span>Free to use. No account.</span></div></div>
+        <h1 id="hero-title">A space to write.</h1>
+        <div class="hero__bottom"><p>A Markdown notebook. Stored in your browser, ready when you are.</p><div class="hero__actions"><a class="button button--primary" href="app/">Open notebook</a><span>Free to use. No account.</span></div></div>
       </div>
       <div class="notebook-scene" aria-label="A preview of the StackEdit notebook">
-        <div class="scene-caption"><span>A place to begin</span><span>Markdown, made clear</span></div>
         <div class="notebook">
           <div class="notebook__topbar"><span class="notebook__workspace"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h7l2 2h9v11H3V7Zm0 0V4h7l2 3" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Personal workspace</span><span class="notebook__filename">A slower Sunday.md</span><span class="notebook__saved">Saved locally</span></div>
           <div class="notebook__body">
-            <aside class="notebook__sidebar" aria-label="Example notes"><div class="notebook__sidebar-label">Your notebook</div><span class="sample-folder">Field notes</span><span class="sample-note sample-note--active">A slower Sunday</span><span class="sample-note">Things to make</span><span class="sample-note">Books &amp; margins</span><span class="sample-folder">Work in progress</span><span class="sample-note">A small idea</span><div class="notebook__sidebar-foot">A little less noise.<br>A little more room.</div></aside>
+            <aside class="notebook__sidebar" aria-label="Example notes"><div class="notebook__sidebar-label">Your notebook</div><span class="sample-folder">Field notes</span><span class="sample-note sample-note--active">A slower Sunday</span><span class="sample-note">Things to make</span><span class="sample-note">Books &amp; margins</span><span class="sample-folder">Work in progress</span><span class="sample-note">A small idea</span></aside>
             <div class="notebook__document">
               <div class="document-toolbar"><span>Field notes / A slower Sunday</span><div class="view-switch" role="group" aria-label="Example document view"><button type="button" data-view="preview" aria-pressed="true">Preview</button><button type="button" data-view="markdown" aria-pressed="false">Markdown</button></div></div>
-              <article class="sample-page" id="sample-preview"><p class="sample-date">Sunday, 10:24 am</p><h2>A slower Sunday.</h2><p>Some days are better with a blank page<br>and nowhere in particular to be.</p><h3>A few things to remember</h3><ul class="sample-checklist"><li class="is-done">Take the long way home</li><li>Finish the book on the windowsill</li><li>Make something just because</li></ul><blockquote>Leave a little space for what comes next.</blockquote><span class="sample-caret" aria-hidden="true"></span></article>
+              <article class="sample-page" id="sample-preview"><h2>A slower Sunday.</h2><p>Some days are better with a blank page<br>and nowhere in particular to be.</p><h3>A few things to remember</h3><ul class="sample-checklist"><li class="is-done">Take the long way home</li><li>Finish the book on the windowsill</li><li>Make something just because</li></ul><blockquote>Leave a little space for what comes next.</blockquote><span class="sample-caret" aria-hidden="true"></span></article>
               <pre class="sample-page sample-source" id="sample-markdown" hidden><code><span class="syntax-mark">#</span> A slower Sunday.
 
 Some days are better with a blank page
@@ -53,19 +50,18 @@ and nowhere in particular to be.
           <div class="notebook__status"><span>Markdown</span><span>Stored in this browser</span></div>
         </div>
       </div>
-      <div class="splash-screen__footer"><a href="#anchor">Read more <span aria-hidden="true">↓</span></a><span>Words first. Everything else, out of the way.</span></div>
+      <div class="splash-screen__footer"><a href="#anchor">Read more <span aria-hidden="true">↓</span></a></div>
     </section>
     <section class="notebook-features section-wrap" aria-labelledby="features-title">
-      <div class="section-heading" id="anchor"><p class="eyebrow">The notebook</p><h2 id="features-title">The tools you need.<br>The quiet you came for.</h2></div>
+      <div class="section-heading" id="anchor"><h2 id="features-title">A notebook for everyday work.</h2></div>
       <div class="feature-list">
-        <article class="feature"><div class="feature__label">Write naturally</div><div><h3>Plain text. A richer canvas.</h3><p>Write in Markdown and see it take shape beside you. Add a table, a code snippet, a formula, or a Mermaid diagram without leaving the page.</p><div class="format-sample" aria-hidden="true"><strong>B</strong><em>I</em><span>H₂</span><span>&lt;/&gt;</span><span>≡</span><span>∑</span></div></div></article>
-        <article class="feature"><div class="feature__label">Keep your thread</div><div><h3>A home for half-formed ideas.</h3><p>Gather notes into folders and separate workspaces. Search through names and the words inside unopened notes. Pick up exactly where you left off.</p><div class="search-sample"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.5"/></svg><span>Find the thought you almost forgot</span><kbd>Search</kbd></div></div></article>
-        <article class="feature"><div class="feature__label">Take it with you</div><div><h3>Good ideas travel well.</h3><p>Export a note as Markdown or styled HTML, print a finished piece, or download a backup of your entire workspace. Your writing has a life beyond this tab.</p><div class="file-formats"><span>.md</span><span>.html</span><span>Workspace backup</span></div></div></article>
+        <article class="feature"><div><h3>Write in Markdown</h3><p>Live preview, code, tables, formulas, and diagrams. All on the same page.</p></div></article>
+        <article class="feature"><div><h3>Find your notes</h3><p>Organize with folders and workspaces. Search note names and the text inside.</p></div></article>
+        <article class="feature"><div><h3>Take a copy</h3><p>Export Markdown or styled HTML, print a note, or back up your whole workspace.</p></div></article>
       </div>
     </section>
-    <section class="ownership section-wrap" id="your-notes" aria-labelledby="ownership-title"><div class="ownership__symbol" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none"><path d="M22 35V24a18 18 0 0 1 36 0v11M15 35h50v37H15V35Z" stroke="currentColor" stroke-width="1.5"/><circle cx="40" cy="52" r="3" fill="currentColor"/><path d="M40 55v7" stroke="currentColor" stroke-width="1.5"/></svg></div><div><p class="eyebrow">Your notes, yours</p><h2 id="ownership-title">A notebook.<br>Not another account.</h2><p>Your notes save in this browser. There is no account to create and no server storing your documents. Once loaded and cached, the editor works offline, too.</p><p class="ownership__note">Keep a workspace backup somewhere safe. Clearing browser site data removes your local notes.</p><a class="text-link" href="https://github.com/ScavyXYZ/stackedit-serverless">Explore the source on GitHub</a></div></section>
-    <section class="closing section-wrap"><p class="eyebrow">A fresh page is a good start</p><h2>What's on your mind?</h2><a class="button button--primary" href="app/">Open your notebook</a></section>
+    <section class="ownership section-wrap" id="your-notes" aria-labelledby="ownership-title"><p class="eyebrow">Privacy</p><div><h2 id="ownership-title">Saved in your browser.</h2><p>No account. No document server. Once loaded and cached, your notebook works offline.</p><p class="ownership__note">Keep a workspace backup somewhere safe. Clearing browser site data removes your local notes.</p><a class="text-link" href="https://github.com/ScavyXYZ/stackedit-serverless">Explore the source on GitHub</a></div></section>
   </main>
-  <footer class="site-footer section-wrap"><a class="wordmark" href="#">StackEdit</a><span>Made for words. Built in the open.</span><a href="https://github.com/ScavyXYZ/stackedit-serverless">Source code</a></footer>
+  <footer class="site-footer section-wrap"><a class="wordmark" href="#">StackEdit</a><a href="https://github.com/ScavyXYZ/stackedit-serverless">Source code</a></footer>
 </body>
 </html>
